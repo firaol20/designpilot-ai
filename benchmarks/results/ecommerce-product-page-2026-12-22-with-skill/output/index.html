@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Aurora One — Aurora Audio</title>
+<meta name="description" content="Aurora One over-ear headphones. 40h battery, adaptive noise cancelling, memory-foam comfort.">
+<style>
+  :root {
+    --canvas: #F5F1EA;
+    --surface: #FFFFFF;
+    --ink: #221D19;
+    --ink-soft: #6B6259;
+    --ink-faint: #9A9184;
+    --accent: #B4552D;
+    --accent-dark: #96431F;
+    --accent-soft: #F3E4D8;
+    --star: #C9932B;
+    --border: #E3DCD0;
+    --radius: 10px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-serif: Georgia, 'Times New Roman', serif;
+    --space-1: 8px; --space-2: 16px; --space-3: 24px; --space-4: 32px; --space-5: 48px; --space-6: 64px;
+    --sticky-h: 64px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: var(--font);
+    background: var(--canvas);
+    color: var(--ink);
+    line-height: 1.55;
+    padding-bottom: var(--sticky-h);
+  }
+  button { font-family: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 var(--space-2); }
+
+  /* ===== Announcement bar ===== */
+  .announce {
+    background: var(--ink); color: var(--canvas);
+    text-align: center; font-size: 12.5px; font-weight: 500;
+    padding: 8px var(--space-2);
+    letter-spacing: 0.01em;
+  }
+
+  /* ===== Header ===== */
+  .site-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: var(--space-3) var(--space-2);
+    background: var(--canvas);
+  }
+  .wordmark {
+    font-family: var(--font-serif); font-size: 20px; font-weight: 700;
+    color: var(--ink); text-decoration: none; letter-spacing: 0.01em;
+  }
+  .head-icons { display: flex; gap: var(--space-1); }
+  .icon-btn {
+    width: 40px; height: 40px;
+    background: none; border: none; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink); position: relative;
+  }
+  .icon-btn:hover { background: rgba(34,29,25,0.06); }
+  .bag-count {
+    position: absolute; top: 4px; right: 2px;
+    background: var(--accent); color: #fff;
+    font-size: 10px; font-weight: 700;
+    min-width: 16px; height: 16px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 4px;
+    transform: scale(0); transition: transform 0.2s ease-out;
+  }
+  .bag-count.show { transform: scale(1); }
+
+  /* ===== Layout ===== */
+  .product { display: grid; grid-template-columns: 1fr; gap: var(--space-5); padding: var(--space-3) 0 var(--space-6); }
+  @media (min-width: 900px) {
+    .product { grid-template-columns: 1.05fr 0.95fr; gap: var(--space-6); align-items: start; }
+    .gallery-col { position: sticky; top: var(--space-4); }
+  }
+
+  /* ===== Gallery ===== */
+  .gallery {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    aspect-ratio: 1;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .gallery-badge {
+    position: absolute; top: var(--space-2); left: var(--space-2);
+    background: var(--ink); color: var(--canvas);
+    font-size: 11px; font-weight: 700;
+    padding: 5px 12px; border-radius: 999px;
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .headphone-svg { width: 72%; height: auto; transition: transform 0.4s ease-out; }
+  .gallery:hover .headphone-svg { transform: scale(1.03); }
+
+  /* ===== Buy box ===== */
+  .buy-box { padding-top: var(--space-1); }
+  .crumb { font-size: 12.5px; color: var(--ink-soft); margin-bottom: var(--space-2); }
+  .crumb a { color: var(--ink-soft); text-decoration: none; }
+  .crumb a:hover { color: var(--ink); text-decoration: underline; }
+  .product-name {
+    font-family: var(--font-serif);
+    font-size: 30px; font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+  .rating-row {
+    display: flex; align-items: center; gap: var(--space-1);
+    margin-bottom: var(--space-3);
+    font-size: 13.5px;
+  }
+  .stars { display: inline-flex; gap: 1px; }
+  .stars svg { width: 15px; height: 15px; fill: var(--star); }
+  .rating-num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .rating-count { color: var(--ink-soft); }
+  .rating-count a { color: var(--ink-soft); }
+
+  .price-row {
+    display: flex; align-items: baseline; gap: var(--space-2);
+    margin-bottom: var(--space-1);
+  }
+  .price { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .compare-at { font-size: 16px; color: var(--ink-faint); text-decoration: line-through; }
+  .save-badge {
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .price-note { font-size: 12.5px; color: var(--ink-soft); margin-bottom: var(--space-4); }
+
+  /* Variant selector */
+  .variant-block { margin-bottom: var(--space-4); }
+  .variant-label {
+    font-size: 12px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    margin-bottom: var(--space-2);
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .variant-value { color: var(--ink); text-transform: none; letter-spacing: 0; font-weight: 600; }
+  .swatches { display: flex; gap: var(--space-2); }
+  .swatch {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    background: none; border: none; padding: 4px;
+  }
+  .swatch-dot {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 2px solid var(--border);
+    transition: border-color 0.15s, transform 0.15s;
+    position: relative;
+  }
+  .swatch-dot::after {
+    content: ""; position: absolute; inset: 3px; border-radius: 50%;
+    background: var(--dot-color, #999);
+  }
+  .swatch-name { font-size: 11.5px; color: var(--ink-soft); font-weight: 500; }
+  .swatch[aria-pressed="true"] .swatch-dot { border-color: var(--accent); transform: scale(1.06); }
+  .swatch[aria-pressed="true"] .swatch-name { color: var(--ink); font-weight: 700; }
+  .swatch[aria-pressed="true"] .swatch-dot::before {
+    content: "✓"; position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 14px; font-weight: 800;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    z-index: 1;
+  }
+
+  /* Buy controls */
+  .buy-controls { display: flex; gap: var(--space-2); margin-bottom: var(--space-3); }
+  .qty-stepper {
+    display: flex; align-items: center;
+    border: 1px solid var(--border); border-radius: 999px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .qty-btn {
+    width: 44px; height: 48px;
+    background: none; border: none;
+    font-size: 18px; color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qty-btn:hover { background: var(--canvas); }
+  .qty-val {
+    min-width: 36px; text-align: center;
+    font-weight: 700; font-variant-numeric: tabular-nums;
+    font-size: 15px;
+  }
+  .add-to-bag {
+    flex: 1;
+    height: 48px;
+    background: var(--accent); color: #fff;
+    border: none; border-radius: 999px;
+    font-size: 15px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: var(--space-1);
+    transition: background 0.15s, transform 0.1s;
+  }
+  .add-to-bag:hover { background: var(--accent-dark); }
+  .add-to-bag:active { transform: scale(0.98); }
+  .add-to-bag.added { background: var(--ink); }
+
+  /* Trust row */
+  .trust-row {
+    display: flex; gap: var(--space-3);
+    padding: var(--space-3) 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: var(--space-4);
+  }
+  .trust-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    text-align: center;
+  }
+  .trust-item svg { width: 20px; height: 20px; color: var(--accent); }
+  .trust-item span { font-size: 11px; color: var(--ink-soft); font-weight: 500; line-height: 1.3; }
+
+  /* Feature bullets */
+  .feature-list { list-style: none; margin-bottom: var(--space-4); }
+  .feature-list li {
+    display: flex; gap: var(--space-2);
+    padding: 7px 0;
+    font-size: 14px;
+    align-items: flex-start;
+  }
+  .feature-list svg { width: 17px; height: 17px; color: var(--accent); flex-shrink: 0; margin-top: 2px; }
+
+  /* ===== Sections ===== */
+  .section { padding: var(--space-5) 0; border-top: 1px solid var(--border); }
+  .section-title {
+    font-family: var(--font-serif);
+    font-size: 24px; font-weight: 700;
+    margin-bottom: var(--space-4);
+  }
+
+  /* Reviews */
+  .reviews-summary {
+    display: flex; gap: var(--space-5);
+    align-items: center;
+    margin-bottom: var(--space-4);
+    flex-wrap: wrap;
+  }
+  .big-rating { font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .rating-side { flex: 1; min-width: 200px; }
+  .dist-row { display: flex; align-items: center; gap: var(--space-2); margin-bottom: 5px; font-size: 12.5px; }
+  .dist-bar { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .dist-bar > div { height: 100%; background: var(--star); }
+  .dist-count { width: 28px; text-align: right; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .review-cards { display: grid; gap: var(--space-3); }
+  @media (min-width: 700px) { .review-cards { grid-template-columns: repeat(3, 1fr); } }
+  .review-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: var(--space-3);
+  }
+  .review-head { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+  .review-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+  }
+  .review-name { font-size: 13px; font-weight: 700; }
+  .review-variant { font-size: 11.5px; color: var(--ink-soft); }
+  .review-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .review-text { font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+  .verified {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 600; color: var(--up, #2E7D32);
+    margin-top: var(--space-2);
+  }
+
+  /* Related products */
+  .related-scroll {
+    display: flex; gap: var(--space-3);
+    overflow-x: auto;
+    padding-bottom: var(--space-2);
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  .related-card {
+    flex: 0 0 200px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    scroll-snap-align: start;
+    text-decoration: none; color: var(--ink);
+  }
+  .related-img {
+    aspect-ratio: 1;
+    background: var(--canvas);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .related-img svg { width: 55%; height: auto; }
+  .related-info { padding: var(--space-2) var(--space-3) var(--space-3); }
+  .related-name { font-size: 13.5px; font-weight: 600; margin-bottom: 2px; }
+  .related-price { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* ===== Sticky mobile CTA ===== */
+  .sticky-cta {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 10px var(--space-2);
+    display: flex; align-items: center; gap: var(--space-3);
+    z-index: 50;
+    transform: translateY(100%);
+    transition: transform 0.25s ease-out;
+    box-shadow: 0 -4px 16px rgba(34,29,25,0.08);
+  }
+  .sticky-cta.show { transform: translateY(0); }
+  .sticky-price { flex-shrink: 0; }
+  .sticky-price .p { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .sticky-price .v { font-size: 11px; color: var(--ink-soft); }
+  .sticky-cta .add-to-bag { height: 46px; font-size: 14px; }
+  @media (min-width: 900px) { .sticky-cta { display: none; } }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: calc(var(--sticky-h) + var(--space-4)); left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--ink); color: var(--canvas);
+    padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 600;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0.01ms !important; }
+    .headphone-svg { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="announce">Free shipping over $75 · 30-day returns · 2-year warranty</div>
+
+<header class="site-head">
+  <a href="#" class="wordmark">Aurora Audio</a>
+  <div class="head-icons">
+    <button class="icon-btn" aria-label="Search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+    <button class="icon-btn" aria-label="Account">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </button>
+    <button class="icon-btn" aria-label="Shopping bag">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span class="bag-count" id="bagCount">0</span>
+    </button>
+  </div>
+</header>
+
+<main class="container">
+  <div class="product">
+    <!-- Gallery -->
+    <div class="gallery-col">
+      <div class="gallery">
+        <span class="gallery-badge">New</span>
+        <svg class="headphone-svg" id="headphoneArt" viewBox="0 0 400 400" role="img" aria-label="Aurora One headphones illustration">
+          <!-- headband -->
+          <path d="M110 210 C110 110, 290 110, 290 210" fill="none" stroke="var(--hp-main)" stroke-width="26" stroke-linecap="round"/>
+          <path d="M110 210 C110 110, 290 110, 290 210" fill="none" stroke="var(--hp-pad)" stroke-width="10" stroke-linecap="round" opacity="0.5"/>
+          <!-- left cup -->
+          <rect x="75" y="195" width="70" height="110" rx="30" fill="var(--hp-main)"/>
+          <rect x="88" y="208" width="44" height="84" rx="20" fill="var(--hp-pad)"/>
+          <!-- right cup -->
+          <rect x="255" y="195" width="70" height="110" rx="30" fill="var(--hp-main)"/>
+          <rect x="268" y="208" width="44" height="84" rx="20" fill="var(--hp-pad)"/>
+          <!-- accent ring -->
+          <circle cx="200" cy="200" r="4" fill="var(--hp-accent)"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Buy box -->
+    <div class="buy-box">
+      <nav class="crumb" aria-label="Breadcrumb">
+        <a href="#">Headphones</a> / <a href="#">Over-ear</a> / Aurora One
+      </nav>
+      <h1 class="product-name">Aurora One</h1>
+      <div class="rating-row">
+        <span class="stars" aria-label="4.8 out of 5 stars">
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </span>
+        <span class="rating-num">4.8</span>
+        <a href="#reviews" class="rating-count">312 reviews</a>
+      </div>
+
+      <div class="price-row">
+        <span class="price" id="price">$349</span>
+        <span class="compare-at" id="compareAt">$429</span>
+        <span class="save-badge">Save $80</span>
+      </div>
+      <p class="price-note">or 4 interest-free payments of <strong id="installment">$87.25</strong></p>
+
+      <div class="variant-block">
+        <div class="variant-label">
+          <span>Color: <span class="variant-value" id="variantName">Obsidian</span></span>
+        </div>
+        <div class="swatches" role="group" aria-label="Color variants">
+          <button class="swatch" data-variant="Obsidian" data-price="349" data-color="#2B2622" data-pad="#4A423B" aria-pressed="true">
+            <span class="swatch-dot" style="--dot-color:#2B2622"></span>
+            <span class="swatch-name">Obsidian</span>
+          </button>
+          <button class="swatch" data-variant="Bone" data-price="349" data-color="#D8CFC0" data-pad="#E8E0D2" aria-pressed="false">
+            <span class="swatch-dot" style="--dot-color:#D8CFC0"></span>
+            <span class="swatch-name">Bone</span>
+          </button>
+          <button class="swatch" data-variant="Sage" data-price="369" data-color="#7A8B6F" data-pad="#9AA98D" aria-pressed="false">
+            <span class="swatch-dot" style="--dot-color:#7A8B6F"></span>
+            <span class="swatch-name">Sage</span>
+          </button>
+          <button class="swatch" data-variant="Terracotta" data-price="369" data-color="#B4552D" data-pad="#C97B52" aria-pressed="false">
+            <span class="swatch-dot" style="--dot-color:#B4552D"></span>
+            <span class="swatch-name">Terracotta</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="buy-controls">
+        <div class="qty-stepper" role="group" aria-label="Quantity">
+          <button class="qty-btn" id="qtyMinus" aria-label="Decrease quantity">−</button>
+          <span class="qty-val" id="qtyVal">1</span>
+          <button class="qty-btn" id="qtyPlus" aria-label="Increase quantity">+</button>
+        </div>
+        <button class="add-to-bag" id="addToBag">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          Add to bag
+        </button>
+      </div>
+
+      <div class="trust-row">
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          <span>Free shipping<br>over $75</span>
+        </div>
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>30-day<br>returns</span>
+        </div>
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>2-year<br>warranty</span>
+        </div>
+      </div>
+
+      <ul class="feature-list">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          40-hour battery — a full work week on one charge
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Adaptive noise cancelling with transparency mode
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Memory-foam earcups, comfortable for all-day wear
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Hi-res audio with custom 40mm drivers
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Reviews -->
+  <section class="section" id="reviews" aria-labelledby="reviews-title">
+    <h2 class="section-title" id="reviews-title">What owners say</h2>
+    <div class="reviews-summary">
+      <span class="big-rating">4.8</span>
+      <div class="rating-side">
+        <div class="stars" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <div class="dist-row"><span>5★</span><div class="dist-bar"><div style="width:78%"></div></div><span class="dist-count">243</span></div>
+        <div class="dist-row"><span>4★</span><div class="dist-bar"><div style="width:15%"></div></div><span class="dist-count">47</span></div>
+        <div class="dist-row"><span>3★</span><div class="dist-bar"><div style="width:4%"></div></div><span class="dist-count">12</span></div>
+        <div class="dist-row"><span>2★</span><div class="dist-bar"><div style="width:2%"></div></div><span class="dist-count">6</span></div>
+        <div class="dist-row"><span>1★</span><div class="dist-bar"><div style="width:1%"></div></div><span class="dist-count">4</span></div>
+      </div>
+    </div>
+    <div class="review-cards">
+      <article class="review-card">
+        <div class="review-head">
+          <span class="review-avatar">JR</span>
+          <div><div class="review-name">Jordan R.</div><div class="review-variant">Obsidian · Verified buyer</div></div>
+        </div>
+        <div class="review-title">Best commute headphones I've owned</div>
+        <p class="review-text">ANC is genuinely good on the subway. 8-hour battery claim is real — I charge them twice a week.</p>
+      </article>
+      <article class="review-card">
+        <div class="review-head">
+          <span class="review-avatar">AK</span>
+          <div><div class="review-name">Amara K.</div><div class="review-variant">Sage · Verified buyer</div></div>
+        </div>
+        <div class="review-title">Comfortable for long sessions</div>
+        <p class="review-text">Wore them through a full workday without the usual ear fatigue. The memory foam is the difference.</p>
+      </article>
+      <article class="review-card">
+        <div class="review-head">
+          <span class="review-avatar">MT</span>
+          <div><div class="review-name">Marcus T.</div><div class="review-variant">Bone · Verified buyer</div></div>
+        </div>
+        <div class="review-title">Great sound, app could be better</div>
+        <p class="review-text">Audio quality punches above the price. EQ app is a bit basic but the presets cover most needs.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Related products -->
+  <section class="section" aria-labelledby="related-title">
+    <h2 class="section-title" id="related-title">Pairs well with</h2>
+    <div class="related-scroll">
+      <a href="#" class="related-card">
+        <div class="related-img"><svg viewBox="0 0 400 400"><path d="M100 230 C100 140, 300 140, 300 230" fill="none" stroke="#2B2622" stroke-width="22" stroke-linecap="round"/><rect x="70" y="215" width="60" height="95" rx="26" fill="#2B2622"/><rect x="270" y="215" width="60" height="95" rx="26" fill="#2B2622"/></svg></div>
+        <div class="related-info"><div class="related-name">Aurora Buds Pro</div><div class="related-price">$199</div></div>
+      </a>
+      <a href="#" class="related-card">
+        <div class="related-img"><svg viewBox="0 0 400 400"><rect x="120" y="80" width="160" height="240" rx="30" fill="#2B2622"/><rect x="140" y="100" width="120" height="200" rx="20" fill="#4A423B"/><circle cx="200" cy="200" r="30" fill="#B4552D"/></svg></div>
+        <div class="related-info"><div class="related-name">Aurora Stand</div><div class="related-price">$59</div></div>
+      </a>
+      <a href="#" class="related-card">
+        <div class="related-img"><svg viewBox="0 0 400 400"><path d="M140 120 Q200 60 260 120 L260 280 Q200 340 140 280 Z" fill="#7A8B6F"/><rect x="170" y="140" width="60" height="120" rx="10" fill="#F5F1EA"/></svg></div>
+        <div class="related-info"><div class="related-name">Travel Case — Sage</div><div class="related-price">$39</div></div>
+      </a>
+      <a href="#" class="related-card">
+        <div class="related-img"><svg viewBox="0 0 400 400"><rect x="100" y="150" width="200" height="100" rx="20" fill="#221D19"/><circle cx="160" cy="200" r="25" fill="#B4552D"/><circle cx="240" cy="200" r="25" fill="#B4552D"/></svg></div>
+        <div class="related-info"><div class="related-name">Desk Mat — Espresso</div><div class="related-price">$45</div></div>
+      </a>
+    </div>
+  </section>
+</main>
+
+<!-- Sticky mobile CTA -->
+<div class="sticky-cta" id="stickyCta">
+  <div class="sticky-price">
+    <div class="p" id="stickyPrice">$349</div>
+    <div class="v" id="stickyVariant">Obsidian</div>
+  </div>
+  <button class="add-to-bag" id="stickyAdd">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    Add to bag
+  </button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  // ===== Variant switching =====
+  const art = document.getElementById('headphoneArt');
+  const variantName = document.getElementById('variantName');
+  const priceEl = document.getElementById('price');
+  const compareEl = document.getElementById('compareAt');
+  const installmentEl = document.getElementById('installment');
+  const stickyPrice = document.getElementById('stickyPrice');
+  const stickyVariant = document.getElementById('stickyVariant');
+  let currentVariant = 'Obsidian';
+  let quantity = 1;
+  let bagCount = 0;
+
+  document.querySelectorAll('.swatch').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.swatch').forEach(b => b.setAttribute('aria-pressed', 'false'));
+      btn.setAttribute('aria-pressed', 'true');
+      currentVariant = btn.dataset.variant;
+      const color = btn.dataset.color;
+      const pad = btn.dataset.pad;
+      art.style.setProperty('--hp-main', color);
+      art.style.setProperty('--hp-pad', pad);
+      art.style.setProperty('--hp-accent', '#B4552D');
+      variantName.textContent = currentVariant;
+      const price = +btn.dataset.price;
+      priceEl.textContent = '$' + price;
+      compareEl.textContent = '$' + (price === 349 ? 429 : 449);
+      document.querySelector('.save-badge').textContent = 'Save $' + ((price === 349 ? 429 : 449) - price);
+      installmentEl.textContent = '$' + (price / 4).toFixed(2);
+      stickyPrice.textContent = '$' + price;
+      stickyVariant.textContent = currentVariant;
+    });
+  });
+  // Set initial colors
+  art.style.setProperty('--hp-main', '#2B2622');
+  art.style.setProperty('--hp-pad', '#4A423B');
+
+  // ===== Quantity =====
+  const qtyVal = document.getElementById('qtyVal');
+  document.getElementById('qtyMinus').addEventListener('click', () => {
+    quantity = Math.max(1, quantity - 1);
+    qtyVal.textContent = quantity;
+  });
+  document.getElementById('qtyPlus').addEventListener('click', () => {
+    quantity = Math.min(10, quantity + 1);
+    qtyVal.textContent = quantity;
+  });
+
+  // ===== Add to bag =====
+  const bagBadge = document.getElementById('bagCount');
+  let toastTimer;
+  function addToBag() {
+    bagCount += quantity;
+    bagBadge.textContent = bagCount;
+    bagBadge.classList.add('show');
+    document.querySelectorAll('.add-to-bag').forEach(b => {
+      b.classList.add('added');
+      const orig = b.innerHTML;
+      b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Added';
+      setTimeout(() => { b.classList.remove('added'); b.innerHTML = orig; }, 1500);
+    });
+    const toast = document.getElementById('toast');
+    toast.textContent = `${quantity}× Aurora One (${currentVariant}) added to bag`;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+  }
+  document.getElementById('addToBag').addEventListener('click', addToBag);
+  document.getElementById('stickyAdd').addEventListener('click', addToBag);
+
+  // ===== Sticky CTA show/hide =====
+  const buyBox = document.querySelector('.buy-controls');
+  const stickyCta = document.getElementById('stickyCta');
+  const observer = new IntersectionObserver(([entry]) => {
+    stickyCta.classList.toggle('show', !entry.isIntersecting);
+  }, { threshold: 0 });
+  observer.observe(buyBox);
+</script>
+</body>
+</html>
