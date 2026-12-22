@@ -89,13 +89,32 @@ python scripts/install.py --force                # overwrite existing install
 
 **Or copy manually** — drop the `skills/designpilot/` folder into your agent's skills directory:
 
-| Agent | Paste the folder here (user-level) | Or project-level |
-|---|---|---|
-| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
-| Codex | `~/.codex/skills/` | — |
-| Gemini CLI | `~/.gemini/skills/` | — |
-| Devin | `~/.config/devin/skills/` | `.devin/skills/` |
-| Cursor | — | `.cursor/skills/` |
+**Claude Code**
+```text
+~/.claude/skills/
+```
+or project-level: `.claude/skills/`
+
+**Codex**
+```text
+~/.codex/skills/
+```
+
+**Gemini CLI**
+```text
+~/.gemini/skills/
+```
+
+**Devin**
+```text
+~/.config/devin/skills/
+```
+or project-level: `.devin/skills/`
+
+**Cursor**
+```text
+.cursor/skills/
+```
 
 It worked when `<that path>/designpilot/SKILL.md` exists. No dependencies, API keys, or backend required for v0.1.0.
 
