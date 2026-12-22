@@ -10,10 +10,12 @@ Recorded benchmark runs. Each result is a directory named `<task>-<date>-<condit
 
 | Run | Task | Condition | Score | Date |
 |---|---|---|---|---|
-| [mobile-banking-dashboard-2026-12-22-with-skill](mobile-banking-dashboard-2026-12-22-with-skill/) | Mobile banking dashboard | With skill | 85.0 / 100 | 2026-12-22 |
+| [mobile-banking-dashboard-2026-12-22-with-skill](mobile-banking-dashboard-2026-12-22-with-skill/) | Mobile banking dashboard | With skill | 90.0 / 100 | 2026-12-22 |
 | [mobile-banking-dashboard-2026-12-22-without-skill](mobile-banking-dashboard-2026-12-22-without-skill/) | Mobile banking dashboard | Without skill | 59.0 / 100 | 2026-12-22 |
+| [devtool-api-keys-2026-12-22-with-skill](devtool-api-keys-2026-12-22-with-skill/) | DevTools API keys settings | With skill | 92.0 / 100 | 2026-12-22 |
+| [devtool-api-keys-2026-12-22-without-skill](devtool-api-keys-2026-12-22-without-skill/) | DevTools API keys settings | Without skill | 46.0 / 100 | 2026-12-22 |
 
-**Comparison:** see [comparison.md](comparison.md) — with-skill scored +26 points. Caveats: same-agent runs, self-evaluation, n=1 — directional evidence, not proof.
+**Comparisons:** [banking dashboard](comparison.md) (+31 pts) · [devtools API keys](comparison-devtool-api-keys.md) (+46 pts). Caveats: same-agent runs, self-evaluation — directional evidence, not proof.
 
 ## Reporting Format
 

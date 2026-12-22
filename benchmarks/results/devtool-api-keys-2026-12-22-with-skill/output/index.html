@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API Keys — Deploybase</title>
+<style>
+  :root {
+    --bg-app: #0D1117;
+    --bg-surface: #161B22;
+    --bg-raised: #1C2129;
+    --bg-input: #0D1117;
+    --border: #30363D;
+    --border-strong: #444C56;
+    --text-primary: #E6EDF3;
+    --text-secondary: #8B949E;
+    --accent: #1F6FEB;
+    --accent-hover: #388BFD;
+    --success: #3FB950;
+    --warning: #D29922;
+    --error: #F85149;
+    --mono: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    --radius: 6px;
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
+  }
+
+  [data-theme="light"] {
+    --bg-app: #FFFFFF;
+    --bg-surface: #F6F8FA;
+    --bg-raised: #EEF1F4;
+    --bg-input: #FFFFFF;
+    --border: #D0D7DE;
+    --border-strong: #8C959F;
+    --text-primary: #1F2328;
+    --text-secondary: #656D76;
+    --accent: #0969DA;
+    --accent-hover: #0550AE;
+    --success: #1A7F37;
+    --warning: #9A6700;
+    --error: #CF222E;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: var(--sans);
+    font-size: 14px;
+    background: var(--bg-app);
+    color: var(--text-primary);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .layout { display: flex; min-height: 100vh; }
+
+  /* ===== Sidebar ===== */
+  .sidebar {
+    width: 232px; flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    padding: var(--space-4) var(--space-3);
+    position: sticky; top: 0; height: 100vh;
+    overflow-y: auto;
+  }
+  .logo {
+    font-size: 15px; font-weight: 700;
+    padding: var(--space-2) var(--space-3) var(--space-5);
+    display: flex; align-items: center; gap: var(--space-2);
+  }
+  .logo-mark {
+    width: 22px; height: 22px; border-radius: 5px;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 12px; font-weight: 800;
+  }
+  .nav-group { margin-bottom: var(--space-4); }
+  .nav-label {
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    padding: var(--space-2) var(--space-3);
+    margin-bottom: var(--space-1);
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: var(--space-3);
+    width: 100%;
+    padding: 6px var(--space-3);
+    background: none; border: none;
+    color: var(--text-secondary);
+    font-size: 13px; font-weight: 500;
+    border-radius: var(--radius);
+    text-align: left;
+    text-decoration: none;
+  }
+  .nav-item:hover { background: var(--bg-raised); color: var(--text-primary); }
+  .nav-item.active { background: var(--bg-raised); color: var(--text-primary); font-weight: 600; }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: var(--space-3);
+    padding: var(--space-4) var(--space-3);
+  }
+  .user-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--bg-raised); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: var(--text-secondary);
+  }
+  .user-name { font-size: 13px; font-weight: 600; }
+  .user-sub { font-size: 11px; color: var(--text-secondary); }
+
+  /* ===== Main ===== */
+  .main { flex: 1; min-width: 0; padding: var(--space-6) var(--space-8); }
+  .page-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: var(--space-6);
+  }
+  .page-title { font-size: 20px; font-weight: 600; }
+  .page-desc { font-size: 13px; color: var(--text-secondary); margin-top: 4px; max-width: 60ch; }
+  .btn {
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    padding: 7px 14px;
+    font-size: 13px; font-weight: 600;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg-raised);
+    color: var(--text-primary);
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .btn:hover { background: var(--bg-surface); border-color: var(--border-strong); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-danger { color: var(--error); border-color: rgba(248,81,73,0.4); }
+  .btn-danger:hover { background: rgba(248,81,73,0.1); }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
+
+  /* ===== Filter tabs ===== */
+  .filter-tabs {
+    display: flex; gap: var(--space-1);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: var(--space-4);
+  }
+  .filter-tab {
+    padding: 8px 14px;
+    background: none; border: none;
+    color: var(--text-secondary);
+    font-size: 13px; font-weight: 600;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .filter-tab:hover { color: var(--text-primary); }
+  .filter-tab.active { color: var(--text-primary); border-bottom-color: var(--accent); }
+
+  /* ===== Table ===== */
+  .table-wrap {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left;
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    padding: 10px var(--space-4);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-app);
+  }
+  tbody td {
+    padding: 12px var(--space-4);
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--bg-raised); }
+  .mono { font-family: var(--mono); font-size: 12.5px; }
+  .key-name { font-weight: 600; }
+  .key-prefix { color: var(--text-secondary); }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-raised);
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .badge .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .badge.active .dot { background: var(--success); }
+  .badge.revoked .dot { background: var(--error); }
+  .badge.expiring .dot { background: var(--warning); }
+  .scope-badge {
+    display: inline-block;
+    font-family: var(--mono); font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    margin-right: 4px;
+  }
+  .row-actions { display: flex; gap: var(--space-2); justify-content: flex-end; }
+  .empty-row td { text-align: center; color: var(--text-secondary); padding: var(--space-8); }
+
+  /* ===== Modal ===== */
+  .scrim {
+    position: fixed; inset: 0;
+    background: rgba(1,4,9,0.7);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 100;
+    padding: var(--space-4);
+  }
+  .scrim.open { display: flex; }
+  .modal {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    width: 100%; max-width: 520px;
+    max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+  }
+  .modal-head {
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal-title { font-size: 16px; font-weight: 600; }
+  .modal-close {
+    background: none; border: none; color: var(--text-secondary);
+    font-size: 18px; padding: 4px; border-radius: 4px;
+  }
+  .modal-close:hover { color: var(--text-primary); background: var(--bg-raised); }
+  .modal-body { padding: var(--space-5); }
+  .modal-foot {
+    padding: var(--space-4) var(--space-5);
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: var(--space-2);
+  }
+  .field { margin-bottom: var(--space-4); }
+  .field label {
+    display: block;
+    font-size: 13px; font-weight: 600;
+    margin-bottom: var(--space-1);
+  }
+  .field input[type="text"] {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 13px; font-family: var(--sans);
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-primary);
+  }
+  .field input[type="text"]:focus { border-color: var(--accent); }
+  .field .hint { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+  .field-label {
+    display: block;
+    font-size: 13px; font-weight: 600;
+    margin-bottom: var(--space-1);
+  }
+  .scope-grid { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .scope-opt {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 12px; font-family: var(--mono);
+    cursor: pointer; user-select: none;
+    background: var(--bg-input);
+    color: var(--text-secondary);
+    position: relative;
+  }
+  .scope-opt.selected { border-color: var(--accent); color: var(--text-primary); background: rgba(31,111,235,0.08); }
+  .scope-opt:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .scope-opt input {
+    position: absolute; opacity: 0; width: 1px; height: 1px;
+    overflow: hidden;
+  }
+
+  /* Secret display */
+  .secret-box {
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: var(--space-3) var(--space-4);
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  }
+  .secret-value { font-family: var(--mono); font-size: 14px; word-break: break-all; }
+  .warn-banner {
+    display: flex; gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    background: rgba(210,153,34,0.08);
+    border: 1px solid rgba(210,153,34,0.3);
+    border-radius: var(--radius);
+    font-size: 13px; color: var(--warning);
+    margin-bottom: var(--space-4);
+  }
+
+  /* Confirm dialog */
+  .confirm-text { font-size: 14px; margin-bottom: var(--space-4); }
+  .confirm-text strong { font-family: var(--mono); color: var(--error); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: var(--space-6); left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--bg-raised);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 10px 18px;
+    font-size: 13px; font-weight: 600;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0.01ms !important; }
+  }
+
+  @media (max-width: 860px) {
+    .sidebar { display: none; }
+    .main { padding: var(--space-4); }
+    table { font-size: 12px; }
+    thead th:nth-child(4), tbody td:nth-child(4),
+    thead th:nth-child(5), tbody td:nth-child(5) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo"><span class="logo-mark">D</span> Deploybase</div>
+    <div class="nav-group">
+      <div class="nav-label">Workspace</div>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0ZM1.5 8a6.5 6.5 0 1 1 13 0 6.5 6.5 0 0 1-13 0Zm4.879-2.773 4.264 7.5a.75.75 0 0 1-.752-1.347L4.875 5.5a.75.75 0 0 1 .504 1.227Z"/></svg>
+        Overview
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="m11.28 3.22 4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L13.94 8l-3.72-3.72a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215Zm-6.56 0L.465 7.47a.75.75 0 0 0 0 1.06l4.25 4.25a.749.749 0 0 0 1.275-.326.749.749 0 0 0-.215-.734L2.06 8l3.72-3.72a.749.749 0 0 0-.326-1.275.749.749 0 0 0-.734.215Z"/></svg>
+        Deployments
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 16A8 8 0 1 1 8 0a8 8 0 0 1 0 16Zm.75-13.5a.75.75 0 0 0-1.5 0v5c0 .414.336.75.75.75h4.25a.75.75 0 0 0 0-1.5H8.75V2.5Z"/></svg>
+        Activity
+      </a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Settings</div>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M10.561 8.073a5.995 5.995 0 0 1 .078 1.248h1.76a2.251 2.251 0 0 0-.042-.39.75.75 0 0 0-.734-.652h-1.041a5.983 5.983 0 0 1-.774-.032l-.076-.01Zm.13-2.744a6.111 6.111 0 0 0-1.094.236.75.75 0 0 0-.412.337H6.612a.75.75 0 0 0-.412-.337 6.116 6.116 0 0 0-1.094-.236l-.052-.003H4.5a.75.75 0 0 0-.75.75v3.5c0 .414.336.75.75.75h.046a6.116 6.116 0 0 0 1.094.236.75.75 0 0 0 .412.337h3.776a.75.75 0 0 0 .412-.337c.364-.12.715-.21 1.094-.236h.046a.75.75 0 0 0 .75-.75v-3.5a.75.75 0 0 0-.75-.75h-.05l-.051.003Zm1.598 6.54h-1.76a6 6 0 0 1-.078-1.248.75.75 0 0 1 .734-.652h1.041c.294-.006.58-.016.774-.032l.076-.01a6 6 0 0 0 1.248.078h1.76a2.251 2.251 0 0 1 .042.39.75.75 0 0 1 .734.652h-1.041a5.983 5.983 0 0 0-.774.032l-.076.01Zm-7.054 0H3.135a6.013 6.013 0 0 1-.042-.39.75.75 0 0 1-.734-.652H2.25a2.251 2.251 0 0 0 .042.39.75.75 0 0 0 .734.652h1.041c.194.016.48.026.774.032l.076.01a6 6 0 0 1 1.248-.078Z"/></svg>
+        General
+      </a>
+      <a class="nav-item active" href="#" aria-current="page">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.72 3.22a.75.75 0 0 1 1.06 1.06L2.06 8l3.72 3.72a.751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018l-4.25-4.25a.75.75 0 0 1 0-1.06l4.25-4.25a.75.75 0 0 1 1.05.018Z"/></svg>
+        API Keys
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM3.148 5.745a3.5 3.5 0 1 1 6.696 2.029l2.36 2.36a.75.75 0 1 1-1.06 1.061l-2.359-2.36a3.497 3.497 0 0 1-5.637-3.09Z"/></svg>
+        Members
+      </a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-avatar">AK</div>
+      <div>
+        <div class="user-name">Alex Kim</div>
+        <div class="user-sub">admin@deploybase.io</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">API Keys</h1>
+        <p class="page-desc">Keys authenticate requests to the Deploybase API. Full secrets are shown only once at creation — store them securely.</p>
+      </div>
+      <button class="btn btn-primary" id="openCreate">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        New API key
+      </button>
+    </div>
+
+    <div class="filter-tabs" role="tablist" aria-label="Filter keys by status">
+      <button class="filter-tab active" data-filter="all" role="tab" aria-selected="true">All</button>
+      <button class="filter-tab" data-filter="active" role="tab" aria-selected="false">Active</button>
+      <button class="filter-tab" data-filter="revoked" role="tab" aria-selected="false">Revoked</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Key</th>
+            <th scope="col">Scopes</th>
+            <th scope="col">Created</th>
+            <th scope="col">Last used</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="sr-only" style="position:absolute;left:-9999px">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody id="keyTable"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<!-- Create key modal -->
+<div class="scrim" id="createScrim">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+    <div class="modal-head">
+      <h2 class="modal-title" id="createTitle">Create API key</h2>
+      <button class="modal-close" data-close="createScrim" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body" id="createForm">
+      <div class="field">
+        <label for="keyName">Key name</label>
+        <input type="text" id="keyName" placeholder="e.g., ci-production, staging-worker" maxlength="60">
+        <div class="hint">Used to identify this key in logs and the dashboard.</div>
+      </div>
+      <div class="field">
+        <span class="field-label" id="scopesLabel">Scopes</span>
+        <div class="scope-grid" id="scopeGrid" role="group" aria-labelledby="scopesLabel">
+          <label class="scope-opt selected" for="scope-read-deploy"><input type="checkbox" id="scope-read-deploy" value="read:deployments" checked>read:deployments</label>
+          <label class="scope-opt selected" for="scope-write-rel"><input type="checkbox" id="scope-write-rel" value="write:releases" checked>write:releases</label>
+          <label class="scope-opt" for="scope-admin"><input type="checkbox" id="scope-admin" value="admin:workspace">admin:workspace</label>
+          <label class="scope-opt" for="scope-logs"><input type="checkbox" id="scope-logs" value="read:logs">read:logs</label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-body" id="secretStep" style="display:none">
+      <div class="warn-banner">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8.22 1.754a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368L8.22 1.754Zm-1.763-.707c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575L6.457 1.047Z"/></svg>
+        This secret is shown <strong>once</strong>. Copy it now — you won't be able to see it again.
+      </div>
+      <div class="secret-box">
+        <span class="secret-value" id="secretValue">db_live_••••••••••••••••</span>
+        <button class="btn btn-sm" id="copySecret">Copy</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="createScrim" id="createCancel">Cancel</button>
+      <button class="btn btn-primary" id="createSubmit">Create key</button>
+      <button class="btn btn-primary" id="secretDone" style="display:none">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Revoke confirm modal -->
+<div class="scrim" id="revokeScrim">
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="revokeTitle" style="max-width:420px">
+    <div class="modal-head">
+      <h2 class="modal-title" id="revokeTitle">Revoke API key</h2>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-text">Revoke key <strong id="revokeKeyName">—</strong>? All requests using this key will fail immediately. This cannot be undone.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="revokeScrim">Cancel</button>
+      <button class="btn btn-danger" id="confirmRevoke">Revoke key</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  // ===== Mock data =====
+  let keys = [
+    { id: 1, name: 'ci-production', prefix: 'db_live_9f2ka', scopes: ['read:deployments','write:releases'], created: 'Dec 12, 2026', lastUsed: '2 min ago', status: 'active' },
+    { id: 2, name: 'staging-worker', prefix: 'db_live_4m8xp', scopes: ['read:deployments','read:logs'], created: 'Nov 28, 2026', lastUsed: '1 hour ago', status: 'active' },
+    { id: 3, name: 'local-dev', prefix: 'db_live_7q1zt', scopes: ['admin:workspace'], created: 'Oct 15, 2026', lastUsed: 'Never', status: 'active' },
+    { id: 4, name: 'legacy-ci', prefix: 'db_live_2w6rb', scopes: ['write:releases'], created: 'Aug 3, 2026', lastUsed: 'Dec 1, 2026', status: 'revoked' },
+  ];
+  let filter = 'all';
+  let pendingRevoke = null;
+
+  // ===== Render table =====
+  function render() {
+    const tbody = document.getElementById('keyTable');
+    const visible = keys.filter(k => filter === 'all' || k.status === filter);
+    if (!visible.length) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No keys match this filter.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = visible.map(k => `
+      <tr>
+        <td>
+          <div class="key-name">${escapeHtml(k.name)}</div>
+          <div class="key-prefix mono">${k.prefix}…</div>
+        </td>
+        <td>${k.scopes.map(s => `<span class="scope-badge">${s}</span>`).join('')}</td>
+        <td class="mono" style="color:var(--text-secondary)">${k.created}</td>
+        <td class="mono" style="color:var(--text-secondary)">${k.lastUsed}</td>
+        <td><span class="badge ${k.status}"><span class="dot"></span>${k.status === 'active' ? 'Active' : 'Revoked'}</span></td>
+        <td><div class="row-actions">
+          ${k.status === 'active' ? `<button class="btn btn-sm btn-danger" data-revoke="${k.id}">Revoke</button>` : ''}
+        </div></td>
+      </tr>
+    `).join('');
+    tbody.querySelectorAll('[data-revoke]').forEach(btn => {
+      btn.addEventListener('click', () => openRevoke(+btn.dataset.revoke));
+    });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // ===== Filter tabs =====
+  document.querySelectorAll('.filter-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.filter-tab').forEach(t => {
+        t.classList.remove('active'); t.setAttribute('aria-selected','false');
+      });
+      tab.classList.add('active'); tab.setAttribute('aria-selected','true');
+      filter = tab.dataset.filter;
+      render();
+    });
+  });
+
+  // ===== Modal helpers =====
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+  document.querySelectorAll('.scrim').forEach(s => s.addEventListener('click', e => { if (e.target === s) s.classList.remove('open'); }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.scrim.open').forEach(s => s.classList.remove('open')); });
+
+  // ===== Create flow =====
+  const createScrim = document.getElementById('createScrim');
+  document.getElementById('openCreate').addEventListener('click', () => {
+    document.getElementById('createForm').style.display = '';
+    document.getElementById('secretStep').style.display = 'none';
+    document.getElementById('createSubmit').style.display = '';
+    document.getElementById('createCancel').style.display = '';
+    document.getElementById('secretDone').style.display = 'none';
+    document.getElementById('keyName').value = '';
+    openModal('createScrim');
+    document.getElementById('keyName').focus();
+  });
+
+  // Scope opt toggling — sync visual state on native change (covers click + keyboard)
+  document.querySelectorAll('#scopeGrid input').forEach(input => {
+    input.addEventListener('change', () => {
+      input.closest('.scope-opt').classList.toggle('selected', input.checked);
+    });
+  });
+
+  document.getElementById('createSubmit').addEventListener('click', () => {
+    const name = document.getElementById('keyName').value.trim();
+    if (!name) { document.getElementById('keyName').focus(); return; }
+    const scopes = [...document.querySelectorAll('#scopeGrid input:checked')].map(i => i.value);
+    const rand = Math.random().toString(36).slice(2, 10);
+    const secret = `db_live_${rand}${rand}`;
+    const prefix = `db_live_${rand.slice(0,5)}`;
+
+    // Show secret step
+    document.getElementById('createForm').style.display = 'none';
+    document.getElementById('secretStep').style.display = '';
+    document.getElementById('secretValue').textContent = secret;
+    document.getElementById('createSubmit').style.display = 'none';
+    document.getElementById('createCancel').style.display = 'none';
+    document.getElementById('secretDone').style.display = '';
+
+    // Add to list (masked)
+    keys.unshift({ id: Date.now(), name, prefix, scopes, created: 'Just now', lastUsed: 'Never', status: 'active' });
+    render();
+  });
+
+  document.getElementById('secretDone').addEventListener('click', () => closeModal('createScrim'));
+
+  document.getElementById('copySecret').addEventListener('click', async () => {
+    const text = document.getElementById('secretValue').textContent;
+    try { await navigator.clipboard.writeText(text); } catch(e) {}
+    showToast('Secret copied to clipboard');
+  });
+
+  // ===== Revoke flow =====
+  function openRevoke(id) {
+    pendingRevoke = id;
+    const k = keys.find(x => x.id === id);
+    document.getElementById('revokeKeyName').textContent = `${k.name} (${k.prefix}…)`;
+    openModal('revokeScrim');
+  }
+  document.getElementById('confirmRevoke').addEventListener('click', () => {
+    const k = keys.find(x => x.id === pendingRevoke);
+    if (k) { k.status = 'revoked'; render(); showToast(`Revoked ${k.name}`); }
+    closeModal('revokeScrim');
+    pendingRevoke = null;
+  });
+
+  // ===== Toast =====
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  render();
+</script>
+</body>
+</html>

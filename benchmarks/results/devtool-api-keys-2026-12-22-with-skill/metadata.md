@@ -1,0 +1,13 @@
+# Run Metadata — devtool-api-keys-2026-12-22-with-skill
+
+| Field | Value |
+|---|---|
+| Task | `benchmarks/tasks/devtool-api-keys.md` |
+| Condition | With DesignPilot skill loaded |
+| Agent | Devin (SWE-2 Flash Medium) |
+| Date | 2026-12-22 |
+| Stack | Single-file HTML/CSS/vanilla JS (agent's choice) |
+| Knowledge used | `knowledge/color-systems/developer-tools.md`, `references/*`, `knowledge/components/*`, `knowledge/layouts/*` |
+| Artifacts | design-brief.md, design-system.md, output/index.html, audit-report.md, scores.md |
+| A11y scan | 0 errors / 0 warnings (after fix cycle) |
+| Score | 92.0 / 100 (self-evaluated) |
