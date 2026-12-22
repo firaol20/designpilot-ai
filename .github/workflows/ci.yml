@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Syntax-check skill scripts
+        run: |
+          python -m py_compile scripts/install.py
+          python -m py_compile skills/designpilot/scripts/*.py
+
+      - name: Accessibility-audit examples
+        run: |
+          python skills/designpilot/scripts/audit_accessibility.py examples/
+
+      - name: Accessibility-audit with-skill benchmark outputs
+        run: |
+          for dir in benchmarks/results/*-with-skill/output; do
+            echo "=== $dir ==="
+            python skills/designpilot/scripts/audit_accessibility.py "$dir"
+          done
