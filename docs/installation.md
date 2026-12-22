@@ -2,6 +2,19 @@
 
 DesignPilot is an Agent Skill — a directory of markdown knowledge and scripts that AI coding agents load on demand. No build step, no backend, no API keys.
 
+## Quick Install
+
+From a clone of this repository:
+
+```bash
+python scripts/install.py            # install for all detected agents
+python scripts/install.py --agent claude-code --project   # project-local only
+python scripts/install.py --list     # show targets without installing
+python scripts/install.py --force    # overwrite an existing install
+```
+
+The installer copies `skills/designpilot/` into each agent's skills directory (user-level by default; `--project` adds project-local dirs like `.claude/skills/`). It skips existing installs unless `--force` is passed.
+
 ## Manual Installation
 
 Copy the `skills/designpilot/` directory into your agent's skills directory:
