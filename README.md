@@ -62,15 +62,23 @@ designpilot-ai/
 
 ## Installation
 
+**Easiest — paste this prompt into your AI agent** (Claude Code, Devin, Cursor, Codex, Gemini CLI — any of them):
+
+```text
+Install the DesignPilot skill for yourself. Clone https://github.com/firaol20/designpilot-ai and copy the skills/designpilot/ directory into your own skills directory (for example ~/.claude/skills/designpilot for Claude Code, or ~/.config/devin/skills/designpilot for Devin). Make sure SKILL.md ends up inside that folder, then confirm the install worked.
+```
+
+The agent clones the repo and places the skill where it belongs — no terminal needed.
+
+**Or install from your terminal:**
+
 ```bash
 git clone https://github.com/firaol20/designpilot-ai.git
 cd designpilot-ai
 python scripts/install.py
 ```
 
-That's it — the installer detects your agents (Claude Code, Codex, Gemini CLI, Devin, Cursor) and copies the skill into the right directories.
-
-**Options:**
+That installs for all detected agents at once. Options:
 
 ```bash
 python scripts/install.py --list                 # preview targets
@@ -79,7 +87,7 @@ python scripts/install.py --project              # also install project-locally
 python scripts/install.py --force                # overwrite existing install
 ```
 
-Manual install — copy the `skills/designpilot/` folder into your agent's skills directory:
+**Or copy manually** — drop the `skills/designpilot/` folder into your agent's skills directory:
 
 | Agent | Paste the folder here (user-level) | Or project-level |
 |---|---|---|
@@ -89,7 +97,7 @@ Manual install — copy the `skills/designpilot/` folder into your agent's skill
 | Devin | `~/.config/devin/skills/` | `.devin/skills/` |
 | Cursor | — | `.cursor/skills/` |
 
-Result should look like `~/.claude/skills/designpilot/SKILL.md` (or the equivalent for your agent). Full details: [docs/installation.md](docs/installation.md). No dependencies, API keys, or backend required for v0.1.0.
+It worked when `<that path>/designpilot/SKILL.md` exists. No dependencies, API keys, or backend required for v0.1.0.
 
 ## Usage
 

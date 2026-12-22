@@ -2,7 +2,15 @@
 
 DesignPilot is an Agent Skill — a directory of markdown knowledge and scripts that AI coding agents load on demand. No build step, no backend, no API keys.
 
-## Quick Install
+## Install via your agent (easiest)
+
+Paste this prompt into your AI agent — it clones the repo and installs the skill itself:
+
+```text
+Install the DesignPilot skill for yourself. Clone https://github.com/firaol20/designpilot-ai and copy the skills/designpilot/ directory into your own skills directory (for example ~/.claude/skills/designpilot for Claude Code, or ~/.config/devin/skills/designpilot for Devin). Make sure SKILL.md ends up inside that folder, then confirm the install worked.
+```
+
+## Quick Install (terminal)
 
 ```bash
 git clone https://github.com/firaol20/designpilot-ai.git
