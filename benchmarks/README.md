@@ -9,6 +9,9 @@ Benchmarks measure whether DesignPilot actually improves AI-generated interfaces
 - `tasks/` — benchmark task definitions. Each is a self-contained prompt an agent can execute.
 - `evaluation/` — the rubric and evaluation methodology used to score outputs.
 - `results/` — recorded runs: conditions (with/without skill), outputs, scores, and notes.
+- `independent-validation/` — protocol and materials for third-party reproduction of our results.
+
+> **Known limitation:** all recorded runs to date were produced and self-scored by the same agent. Independent validation is invited — see `independent-validation/README.md`.
 
 ## Protocol
 
