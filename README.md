@@ -1,0 +1,92 @@
+# DesignPilot
+
+**Design intelligence for AI coding agents.**
+
+DesignPilot teaches AI agents to think like designers — helping them create better, more usable, more consistent, and more distinctive web and mobile interfaces.
+
+> We are not teaching AI how to write prettier CSS. We are teaching AI how to make better design decisions.
+
+## The Problem
+
+AI can write code, but writing code doesn't automatically mean understanding design. Agents generate generic layouts, inconsistent spacing, inaccessible interfaces, and aesthetics that look AI-generated because they are.
+
+## The Solution
+
+DesignPilot is an open-source **Agent Skill** that gives AI coding agents:
+
+- **Knowledge** — design foundations, visual design, UX principles, design systems, platform conventions, and interaction/motion guidance
+- **Methodology** — a six-stage workflow: Discover → Define → Direct → Design → Implement → Verify
+- **Tools** — lightweight utilities for project inspection, token validation, and accessibility audits
+- **Quality engine** — evidence-based verification that inspects the rendered result, not just the code
+
+## Key Principles
+
+- **Portable** — works with any Agent Skills-compatible agent (Claude Code, Cursor, Codex, Gemini CLI, Devin, and others)
+- **Modular** — agents load only the knowledge their task requires (progressive disclosure)
+- **Self-improving** — agents evaluate generated interfaces, identify problems, and iterate
+- **Evidence-based** — decisions grounded in project inspection; verification of rendered output, not assumptions
+- **Framework-independent** — core principles separate from platform/stack-specific guidance
+
+## How It Works
+
+```
+Request → Classify → Discover → Define → Direct → Design → Implement → Verify → Report
+```
+
+| Stage | What happens |
+|---|---|
+| **Discover** | Inspect the project: stack, structure, existing design system, constraints |
+| **Define** | Establish requirements: users, goals, scope, success criteria |
+| **Direct** | Set visual direction: identity, typography, color, spacing, motion |
+| **Design** | Plan the interface: hierarchy, components, states, responsive behavior |
+| **Implement** | Build with the project's existing technology and conventions |
+| **Verify** | Inspect the rendered result, fix problems, report honestly |
+
+## Repository Structure
+
+```
+designpilot-ai/
+├── skills/designpilot/          # The installable skill
+│   ├── SKILL.md                 # Orchestrator & methodology router
+│   ├── workflows/               # Six-stage workflow files
+│   ├── references/              # Core knowledge modules
+│   ├── platforms/               # Platform conventions (web, iOS, Android, Flutter, RN)
+│   ├── stacks/                  # Framework guidance (React, Next.js, Tailwind, CSS)
+│   ├── scripts/                 # Python utilities (inspect, validate, audit)
+│   └── assets/templates/        # Stage output templates
+├── knowledge/                   # Extended knowledge base (patterns, components, etc.)
+├── examples/                    # Worked examples (web, mobile, before-after)
+├── benchmarks/                  # Benchmark tasks, rubric, and results
+└── docs/                        # Architecture, roadmap, installation, agents
+```
+
+## Installation
+
+Copy `skills/designpilot/` into your agent's skills directory. See [docs/installation.md](docs/installation.md) for agent-specific paths.
+
+No dependencies, API keys, or backend required for v0.1.0.
+
+## Usage
+
+Once installed, any design task triggers the methodology:
+
+- "Build a landing page for..." → full six-stage workflow
+- "Improve this dashboard" → discovery + redesign
+- "Audit this website" → discovery + verification report
+- "Create a Flutter screen" → platform-specific workflow
+
+## Benchmarks
+
+We measure whether DesignPilot improves outcomes — with and without the skill, scored against a structured rubric. See [benchmarks/](benchmarks/) for tasks and methodology.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Knowledge contributions (patterns, components, color systems) are especially welcome.
+
+## License
+
+Apache-2.0 — see [LICENSE](LICENSE).
+
+## Status
+
+v0.1.0 — foundation release. Methodology and core knowledge complete; extended knowledge base and benchmarks in progress. See [docs/roadmap.md](docs/roadmap.md).
