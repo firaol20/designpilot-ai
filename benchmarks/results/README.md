@@ -6,9 +6,13 @@ Recorded benchmark runs. Each result is a directory named `<task>-<date>-<condit
 - `scores.md` — rubric scores with evaluator notes.
 - `metadata.md` — agent, model version, skill version, date, conditions.
 
-## Current Results
+## Recorded Runs
 
-No runs recorded yet.
+| Run | Task | Condition | Score | Date |
+|---|---|---|---|---|
+| [mobile-banking-dashboard-2026-12-22-with-skill](mobile-banking-dashboard-2026-12-22-with-skill/) | Mobile banking dashboard | With skill | 85.0 / 100 (self-eval) | 2026-12-22 |
+
+**Note:** the first run is a single-condition pilot — no without-skill baseline exists yet, so no comparative claim is supported.
 
 ## Reporting Format
 

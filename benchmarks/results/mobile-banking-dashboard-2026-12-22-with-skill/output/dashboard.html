@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nova Bank — Dashboard</title>
+<style>
+  :root {
+    /* Primitive → semantic tokens (design-system.md) */
+    --blue-900: #0A3A66;
+    --blue-800: #0F4C81;
+    --blue-700: #1A5C96;
+    --teal-500: #00A3A3;
+    --gray-50: #F6F8FA;
+    --gray-100: #EDF1F5;
+    --gray-200: #E2E8F0;
+    --gray-500: #5B6B7F;
+    --gray-900: #1A2332;
+    --green-600: #1E9E6A;
+    --red-600: #DC2626;
+    --amber-600: #D97706;
+    --white: #FFFFFF;
+
+    --color-primary: var(--blue-800);
+    --color-primary-dark: var(--blue-900);
+    --color-accent: var(--teal-500);
+    --color-bg: var(--gray-50);
+    --color-surface: var(--white);
+    --color-text: var(--gray-900);
+    --color-text-secondary: var(--gray-500);
+    --color-border: var(--gray-200);
+    --color-success: var(--green-600);
+    --color-error: var(--red-600);
+    --color-warning: var(--amber-600);
+
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+    --space-5: 20px; --space-6: 24px; --space-8: 32px;
+
+    --radius-card: 12px;
+    --radius-pill: 999px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.5;
+    min-height: 100dvh;
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    background: var(--color-bg);
+    position: relative;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  @media (min-width: 520px) {
+    body { background: var(--gray-100); display: flex; justify-content: center; }
+    .app {
+      margin: var(--space-8) 0;
+      min-height: calc(100dvh - 64px);
+      border-radius: 24px;
+      box-shadow: 0 8px 40px rgba(10, 58, 102, 0.15);
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+    }
+  }
+
+  /* ===== Header ===== */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4) var(--space-4) var(--space-3);
+  }
+  .greeting { display: flex; align-items: center; gap: var(--space-3); }
+  .avatar {
+    width: 44px; height: 44px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(135deg, var(--blue-700), var(--teal-500));
+    color: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 15px;
+    flex-shrink: 0;
+  }
+  .greeting-text .hi { font-size: 13px; color: var(--color-text-secondary); }
+  .greeting-text .name { font-size: 17px; font-weight: 700; }
+
+  .icon-btn {
+    width: 44px; height: 44px;
+    border-radius: var(--radius-pill);
+    border: none;
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    transition: background 0.15s ease-out;
+  }
+  .icon-btn:hover { background: var(--gray-100); }
+  .icon-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  .icon-btn .badge {
+    position: absolute; top: 8px; right: 8px;
+    min-width: 16px; height: 16px;
+    background: var(--color-error);
+    color: var(--white);
+    font-size: 10px; font-weight: 700;
+    border-radius: var(--radius-pill);
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 4px;
+  }
+
+  /* ===== Balance card ===== */
+  .balance-card {
+    margin: 0 var(--space-4);
+    background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary) 60%, var(--blue-700));
+    border-radius: var(--radius-card);
+    padding: var(--space-6) var(--space-5) var(--space-5);
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+  }
+  .balance-card::after {
+    content: "";
+    position: absolute;
+    top: -60px; right: -40px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+  }
+  .balance-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--space-4);
+  }
+  .balance-label { font-size: 13px; opacity: 0.85; letter-spacing: 0.02em; }
+  .balance-amount {
+    font-size: 36px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin: var(--space-1) 0 var(--space-2);
+  }
+  .balance-sub { font-size: 13px; opacity: 0.75; display: flex; align-items: center; gap: var(--space-2); }
+  .balance-sub .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }
+  .balance-actions { display: flex; gap: var(--space-2); margin-top: var(--space-4); }
+  .btn-primary {
+    flex: 1;
+    height: 44px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    color: var(--color-primary-dark);
+    font-size: 14px; font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease-out, opacity 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-ghost-light {
+    height: 44px;
+    padding: 0 var(--space-5);
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(255,255,255,0.4);
+    background: transparent;
+    color: var(--white);
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-ghost-light:hover { background: rgba(255,255,255,0.12); }
+  .balance-actions button:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+
+  /* ===== Quick actions ===== */
+  .quick-actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-2);
+    margin: var(--space-5) var(--space-4) 0;
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+  .quick-action {
+    display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+    background: none; border: none; cursor: pointer;
+    padding: var(--space-2) 0;
+    border-radius: var(--space-3);
+    transition: background 0.15s;
+  }
+  .quick-action:hover { background: var(--gray-50); }
+  .quick-action:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+  .quick-action .qa-icon {
+    width: 48px; height: 48px;
+    border-radius: var(--radius-pill);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qa-icon.blue { background: rgba(15,76,129,0.1); color: var(--color-primary); }
+  .qa-icon.teal { background: rgba(0,163,163,0.1); color: var(--color-accent); }
+  .qa-icon.green { background: rgba(30,158,106,0.1); color: var(--color-success); }
+  .qa-icon.gray { background: var(--gray-100); color: var(--color-text-secondary); }
+  .quick-action .qa-label { font-size: 12px; font-weight: 600; color: var(--color-text); }
+
+  /* ===== Section ===== */
+  .section { margin-top: var(--space-6); }
+  .section-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 0 var(--space-4) var(--space-3);
+  }
+  .section-title { font-size: 16px; font-weight: 700; }
+  .section-link {
+    font-size: 13px; font-weight: 600; color: var(--color-primary);
+    background: none; border: none; cursor: pointer; padding: 4px;
+  }
+  .section-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 4px; }
+
+  /* ===== Spending card ===== */
+  .spending-card {
+    margin: 0 var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    padding: var(--space-5);
+  }
+  .spending-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-4); }
+  .spending-amount { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .spending-delta { font-size: 13px; font-weight: 600; color: var(--color-success); display: flex; align-items: center; gap: 4px; }
+  .chart {
+    display: flex; align-items: flex-end; gap: var(--space-2);
+    height: 96px;
+    padding-top: var(--space-2);
+  }
+  .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .chart-bar {
+    width: 100%;
+    border-radius: 4px 4px 2px 2px;
+    background: var(--gray-200);
+    min-height: 6px;
+    transition: background 0.2s;
+  }
+  .chart-col:hover .chart-bar { background: var(--color-primary); }
+  .chart-col.today .chart-bar { background: var(--color-accent); }
+  .chart-label { font-size: 10px; color: var(--color-text-secondary); font-weight: 600; }
+  .spending-cats {
+    display: flex; gap: var(--space-3); margin-top: var(--space-4); padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+  .cat-item { flex: 1; text-align: center; }
+  .cat-dot { width: 8px; height: 8px; border-radius: 50%; margin: 0 auto var(--space-1); }
+  .cat-name { font-size: 11px; color: var(--color-text-secondary); }
+  .cat-val { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* ===== Transactions ===== */
+  .tx-list {
+    margin: 0 var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+  .tx-row {
+    display: flex; align-items: center; gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    width: 100%;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .tx-row:last-child { border-bottom: none; }
+  .tx-row:hover { background: var(--gray-50); }
+  .tx-row:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+  .tx-icon {
+    width: 40px; height: 40px; flex-shrink: 0;
+    border-radius: var(--radius-pill);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .tx-icon.groceries { background: rgba(0,163,163,0.12); }
+  .tx-icon.transport { background: rgba(15,76,129,0.1); }
+  .tx-icon.dining { background: rgba(217,119,6,0.12); }
+  .tx-icon.income { background: rgba(30,158,106,0.12); }
+  .tx-icon.utilities { background: rgba(91,107,127,0.12); }
+  .tx-icon.entertainment { background: rgba(220,38,38,0.1); }
+  .tx-main { flex: 1; min-width: 0; }
+  .tx-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx-meta { font-size: 12px; color: var(--color-text-secondary); }
+  .tx-amount {
+    font-size: 15px; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .tx-amount.in { color: var(--color-success); }
+  .tx-amount.out { color: var(--color-text); }
+  .tx-amount.pending { color: var(--color-warning); font-weight: 600; }
+
+  /* ===== Bottom nav ===== */
+  .tab-bar {
+    position: fixed;
+    bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
+    z-index: 10;
+  }
+  .tab {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: var(--space-2) 0;
+    background: none; border: none; cursor: pointer;
+    color: var(--color-text-secondary);
+    font-size: 11px; font-weight: 600;
+    border-radius: var(--space-2);
+    transition: color 0.15s;
+    position: relative;
+  }
+  .tab svg { width: 22px; height: 22px; }
+  .tab.active { color: var(--color-primary); }
+  .tab.active::before {
+    content: "";
+    position: absolute; top: -9px;
+    width: 20px; height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: var(--color-primary);
+  }
+  .tab:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+
+  /* ===== Reduced motion ===== */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+    .quick-action:active, .btn-primary:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="greeting">
+      <div class="avatar" aria-hidden="true">AK</div>
+      <div class="greeting-text">
+        <div class="hi">Good morning</div>
+        <div class="name">Alex Kim</div>
+      </div>
+    </div>
+    <button class="icon-btn" aria-label="Notifications, 3 unread">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+      <span class="badge" aria-hidden="true">3</span>
+    </button>
+  </header>
+
+  <main>
+    <!-- Balance card -->
+    <section class="balance-card" aria-label="Account balance">
+      <div class="balance-top">
+        <div>
+          <div class="balance-label">Total balance</div>
+          <div class="balance-amount" id="balance" aria-live="polite">$8,432.18</div>
+          <div class="balance-sub"><span class="dot" aria-hidden="true"></span>Across 2 accounts</div>
+        </div>
+        <button class="icon-btn" id="balanceToggle" aria-label="Hide balance" style="color: var(--white); width: 40px; height: 40px;">
+          <svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+      <div class="balance-actions">
+        <button class="btn-primary">Add money</button>
+        <button class="btn-ghost-light">Transfer</button>
+      </div>
+    </section>
+
+    <!-- Quick actions -->
+    <nav class="quick-actions" aria-label="Quick actions">
+      <button class="quick-action">
+        <span class="qa-icon blue" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </span>
+        <span class="qa-label">Send</span>
+      </button>
+      <button class="quick-action">
+        <span class="qa-icon teal" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </span>
+        <span class="qa-label">Request</span>
+      </button>
+      <button class="quick-action">
+        <span class="qa-icon green" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </span>
+        <span class="qa-label">Top up</span>
+      </button>
+      <button class="quick-action">
+        <span class="qa-icon gray" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+        </span>
+        <span class="qa-label">More</span>
+      </button>
+    </nav>
+
+    <!-- Spending analytics -->
+    <section class="section" aria-labelledby="spending-title">
+      <div class="section-head">
+        <h2 class="section-title" id="spending-title">Spending</h2>
+        <button class="section-link">This month</button>
+      </div>
+      <div class="spending-card">
+        <div class="spending-top">
+          <div>
+            <div class="spending-amount">$1,247.30</div>
+            <div style="font-size:12px; color: var(--color-text-secondary);">spent in December</div>
+          </div>
+          <div class="spending-delta">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            12% less
+          </div>
+        </div>
+        <div class="chart" role="img" aria-label="Weekly spending bar chart: Mon $42, Tue $186, Wed $98, Thu $310, Fri $245, Sat $268, Sun today $98">
+          <div class="chart-col"><div class="chart-bar" style="height:14%"></div><span class="chart-label">M</span></div>
+          <div class="chart-col"><div class="chart-bar" style="height:52%"></div><span class="chart-label">T</span></div>
+          <div class="chart-col"><div class="chart-bar" style="height:30%"></div><span class="chart-label">W</span></div>
+          <div class="chart-col"><div class="chart-bar" style="height:78%"></div><span class="chart-label">T</span></div>
+          <div class="chart-col"><div class="chart-bar" style="height:66%"></div><span class="chart-label">F</span></div>
+          <div class="chart-col"><div class="chart-bar" style="height:71%"></div><span class="chart-label">S</span></div>
+          <div class="chart-col today"><div class="chart-bar" style="height:34%"></div><span class="chart-label">S</span></div>
+        </div>
+        <div class="spending-cats">
+          <div class="cat-item">
+            <div class="cat-dot" style="background: var(--color-primary)" aria-hidden="true"></div>
+            <div class="cat-name">Bills</div>
+            <div class="cat-val">$486</div>
+          </div>
+          <div class="cat-item">
+            <div class="cat-dot" style="background: var(--color-accent)" aria-hidden="true"></div>
+            <div class="cat-name">Food</div>
+            <div class="cat-val">$312</div>
+          </div>
+          <div class="cat-item">
+            <div class="cat-dot" style="background: var(--color-warning)" aria-hidden="true"></div>
+            <div class="cat-name">Transport</div>
+            <div class="cat-val">$189</div>
+          </div>
+          <div class="cat-item">
+            <div class="cat-dot" style="background: var(--gray-500)" aria-hidden="true"></div>
+            <div class="cat-name">Other</div>
+            <div class="cat-val">$260</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transactions -->
+    <section class="section" aria-labelledby="tx-title">
+      <div class="section-head">
+        <h2 class="section-title" id="tx-title">Recent transactions</h2>
+        <button class="section-link">See all</button>
+      </div>
+      <div class="tx-list" role="list">
+        <button class="tx-row" role="listitem">
+          <span class="tx-icon groceries" aria-hidden="true">🛒</span>
+          <span class="tx-main">
+            <span class="tx-name">Whole Foods Market</span><br>
+            <span class="tx-meta">Groceries · Today</span>
+          </span>
+          <span class="tx-amount out">−$84.20</span>
+        </button>
+        <button class="tx-row" role="listitem">
+          <span class="tx-icon dining" aria-hidden="true">🍽️</span>
+          <span class="tx-main">
+            <span class="tx-name">Blue Bottle Coffee</span><br>
+            <span class="tx-meta">Dining · Yesterday</span>
+          </span>
+          <span class="tx-amount out">−$12.50</span>
+        </button>
+        <button class="tx-row" role="listitem">
+          <span class="tx-icon transport" aria-hidden="true">🚇</span>
+          <span class="tx-main">
+            <span class="tx-name">Metro Transit</span><br>
+            <span class="tx-meta">Transport · Dec 20</span>
+          </span>
+          <span class="tx-amount out">−$34.00</span>
+        </button>
+        <button class="tx-row" role="listitem">
+          <span class="tx-icon income" aria-hidden="true">💼</span>
+          <span class="tx-main">
+            <span class="tx-name">Salary — TechCorp</span><br>
+            <span class="tx-meta">Income · Dec 18</span>
+          </span>
+          <span class="tx-amount in">+$3,200.00</span>
+        </button>
+        <button class="tx-row" role="listitem">
+          <span class="tx-icon utilities" aria-hidden="true">⚡</span>
+          <span class="tx-main">
+            <span class="tx-name">City Power &amp; Light</span><br>
+            <span class="tx-meta">Utilities · Dec 17</span>
+          </span>
+          <span class="tx-amount pending">−$96.40 pending</span>
+        </button>
+        <button class="tx-row" role="listitem">
+          <span class="tx-icon entertainment" aria-hidden="true">🎬</span>
+          <span class="tx-main">
+            <span class="tx-name">StreamFlix</span><br>
+            <span class="tx-meta">Entertainment · Dec 16</span>
+          </span>
+          <span class="tx-amount out">−$15.99</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom tab bar -->
+  <nav class="tab-bar" aria-label="Main navigation">
+    <button class="tab active" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </button>
+    <button class="tab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      Cards
+    </button>
+    <button class="tab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Analytics
+    </button>
+    <button class="tab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile
+    </button>
+  </nav>
+</div>
+
+<script>
+  // Balance visibility toggle
+  const balance = document.getElementById('balance');
+  const toggle = document.getElementById('balanceToggle');
+  const eyeIcon = document.getElementById('eyeIcon');
+  const realBalance = '$8,432.18';
+  const maskedBalance = '••••••';
+  let hidden = false;
+
+  const eyeOpen = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  const eyeClosed = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+
+  toggle.addEventListener('click', () => {
+    hidden = !hidden;
+    balance.textContent = hidden ? maskedBalance : realBalance;
+    eyeIcon.innerHTML = hidden ? eyeClosed : eyeOpen;
+    toggle.setAttribute('aria-label', hidden ? 'Show balance' : 'Hide balance');
+  });
+</script>
+</body>
+</html>
