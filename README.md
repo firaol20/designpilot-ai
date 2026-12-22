@@ -79,7 +79,17 @@ python scripts/install.py --project              # also install project-locally
 python scripts/install.py --force                # overwrite existing install
 ```
 
-Manual copy instructions for other agents: [docs/installation.md](docs/installation.md). No dependencies, API keys, or backend required for v0.1.0.
+Manual install — copy the `skills/designpilot/` folder into your agent's skills directory:
+
+| Agent | Paste the folder here (user-level) | Or project-level |
+|---|---|---|
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| Codex | `~/.codex/skills/` | — |
+| Gemini CLI | `~/.gemini/skills/` | — |
+| Devin | `~/.config/devin/skills/` | `.devin/skills/` |
+| Cursor | — | `.cursor/skills/` |
+
+Result should look like `~/.claude/skills/designpilot/SKILL.md` (or the equivalent for your agent). Full details: [docs/installation.md](docs/installation.md). No dependencies, API keys, or backend required for v0.1.0.
 
 ## Usage
 
