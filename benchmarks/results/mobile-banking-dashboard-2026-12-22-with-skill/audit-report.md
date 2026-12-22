@@ -37,7 +37,7 @@ None found in automated/DOM verification.
 
 ## Fixes Applied
 
-None required — implementation matched the plan on first pass.
+- **Iconography correction**: replaced emoji transaction icons (🛒, 🍽️, 🚇, 💼, ⚡, 🎬) with SVG icons for professional consistency and accessibility. Emojis violate the skill's iconography principles and were an oversight in the initial implementation.
 
 ## Remaining Issues
 

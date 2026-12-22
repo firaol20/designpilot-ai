@@ -81,7 +81,15 @@ Depth communicates layering:
 - Keep radii on a scale consistent with the spacing scale.
 - Icon style should match the aesthetic: outline vs. filled, stroke weight, corner treatment.
 
-## 6. Visual Styles Reference
+## 6. Iconography
+
+- **Never use emoji icons** in production interfaces — they scream "AI-generated" and are not accessible or platform-consistent.
+- Use SVG icons or platform-provided icon systems — consistent stroke width, sizing, and alignment.
+- Icons should be meaningful first, decorative second — abstract icons without clear metaphors are confusing.
+- Icon style must match the aesthetic: geometric for precise products, rounded for friendly products.
+- Never mix icon systems (outline + filled mixed randomly, emojis with SVGs).
+
+## 7. Visual Styles Reference
 
 Common identifiable styles — choose deliberately, not by default:
 
@@ -92,7 +100,7 @@ Common identifiable styles — choose deliberately, not by default:
 - **Soft/neomorphic**: subtle shadows, low contrast — accessibility risks, use carefully.
 - **Bold/expressive**: saturated color, large type, dynamic layouts — needs strong hierarchy discipline.
 
-## 7. Visual Quality Checklist
+## 8. Visual Quality Checklist
 
 - [ ] Palette has defined roles; semantics reserved for meaning.
 - [ ] Contrast verified for all text pairs.
@@ -100,3 +108,5 @@ Common identifiable styles — choose deliberately, not by default:
 - [ ] Spacing, radii, and shadows come from consistent scales.
 - [ ] One focal point per view; hierarchy survives greyscale.
 - [ ] Style is a deliberate choice, not a default.
+- [ ] Icons are SVG or platform-native — never emojis.
+- [ ] Icon style is consistent (stroke weight, sizing, matching aesthetic).

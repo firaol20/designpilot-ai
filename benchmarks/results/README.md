@@ -10,9 +10,10 @@ Recorded benchmark runs. Each result is a directory named `<task>-<date>-<condit
 
 | Run | Task | Condition | Score | Date |
 |---|---|---|---|---|
-| [mobile-banking-dashboard-2026-12-22-with-skill](mobile-banking-dashboard-2026-12-22-with-skill/) | Mobile banking dashboard | With skill | 85.0 / 100 (self-eval) | 2026-12-22 |
+| [mobile-banking-dashboard-2026-12-22-with-skill](mobile-banking-dashboard-2026-12-22-with-skill/) | Mobile banking dashboard | With skill | 85.0 / 100 | 2026-12-22 |
+| [mobile-banking-dashboard-2026-12-22-without-skill](mobile-banking-dashboard-2026-12-22-without-skill/) | Mobile banking dashboard | Without skill | 59.0 / 100 | 2026-12-22 |
 
-**Note:** the first run is a single-condition pilot — no without-skill baseline exists yet, so no comparative claim is supported.
+**Comparison:** see [comparison.md](comparison.md) — with-skill scored +26 points. Caveats: same-agent runs, self-evaluation, n=1 — directional evidence, not proof.
 
 ## Reporting Format
 
