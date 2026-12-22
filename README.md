@@ -62,9 +62,24 @@ designpilot-ai/
 
 ## Installation
 
-Copy `skills/designpilot/` into your agent's skills directory. See [docs/installation.md](docs/installation.md) for agent-specific paths.
+```bash
+git clone https://github.com/firaol20/designpilot-ai.git
+cd designpilot-ai
+python scripts/install.py
+```
 
-No dependencies, API keys, or backend required for v0.1.0.
+That's it — the installer detects your agents (Claude Code, Codex, Gemini CLI, Devin, Cursor) and copies the skill into the right directories.
+
+**Options:**
+
+```bash
+python scripts/install.py --list                 # preview targets
+python scripts/install.py --agent claude-code    # one agent only
+python scripts/install.py --project              # also install project-locally
+python scripts/install.py --force                # overwrite existing install
+```
+
+Manual copy instructions for other agents: [docs/installation.md](docs/installation.md). No dependencies, API keys, or backend required for v0.1.0.
 
 ## Usage
 

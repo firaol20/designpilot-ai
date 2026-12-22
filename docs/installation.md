@@ -4,16 +4,23 @@ DesignPilot is an Agent Skill — a directory of markdown knowledge and scripts 
 
 ## Quick Install
 
-From a clone of this repository:
-
 ```bash
-python scripts/install.py            # install for all detected agents
-python scripts/install.py --agent claude-code --project   # project-local only
-python scripts/install.py --list     # show targets without installing
-python scripts/install.py --force    # overwrite an existing install
+git clone https://github.com/firaol20/designpilot-ai.git
+cd designpilot-ai
+python scripts/install.py
 ```
 
-The installer copies `skills/designpilot/` into each agent's skills directory (user-level by default; `--project` adds project-local dirs like `.claude/skills/`). It skips existing installs unless `--force` is passed.
+One command after cloning — the installer detects your agents (Claude Code, Codex, Gemini CLI, Devin, Cursor) and copies `skills/designpilot/` into each one's skills directory.
+
+**Options:**
+
+```bash
+python scripts/install.py --list                              # show targets, install nothing
+python scripts/install.py --agent claude-code --project       # project-local only
+python scripts/install.py --force                             # overwrite an existing install
+```
+
+The installer installs user-level by default; `--project` adds project-local dirs (`.claude/skills/`, `.devin/skills/`, `.cursor/skills/`). It skips existing installs unless `--force` is passed.
 
 ## Manual Installation
 
