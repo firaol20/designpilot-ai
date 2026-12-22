@@ -18,8 +18,10 @@ Recorded benchmark runs. Each result is a directory named `<task>-<date>-<condit
 | [saas-analytics-dashboard-2026-12-22-without-skill](saas-analytics-dashboard-2026-12-22-without-skill/) | SaaS analytics dashboard | Without skill | 40.0 / 100 | 2026-12-22 |
 | [ecommerce-product-page-2026-12-22-with-skill](ecommerce-product-page-2026-12-22-with-skill/) | E-commerce product page | With skill | 92.0 / 100 | 2026-12-22 |
 | [ecommerce-product-page-2026-12-22-without-skill](ecommerce-product-page-2026-12-22-without-skill/) | E-commerce product page | Without skill | 29.0 / 100 | 2026-12-22 |
+| [food-delivery-restaurants-2026-12-22-with-skill](food-delivery-restaurants-2026-12-22-with-skill/) | Food delivery discovery | With skill | 92.0 / 100 | 2026-12-22 |
+| [food-delivery-restaurants-2026-12-22-without-skill](food-delivery-restaurants-2026-12-22-without-skill/) | Food delivery discovery | Without skill | 40.0 / 100 | 2026-12-22 |
 
-**Comparisons:** [banking](comparison.md) (+31) · [devtools](comparison-devtool-api-keys.md) (+46) · [saas analytics](comparison-saas-analytics.md) (+49) · [ecommerce](comparison-ecommerce-product.md) (+63). Mean delta: **+47.3 pts** across 4 paired runs — gap widens with task interactivity. Caveats: same-agent, self-evaluation — directional evidence, not proof.
+**Comparisons:** [banking](comparison.md) (+31) · [devtools](comparison-devtool-api-keys.md) (+46) · [saas](comparison-saas-analytics.md) (+49) · [ecommerce](comparison-ecommerce-product.md) (+63) · [food delivery](comparison-food-delivery.md) (+52). **Suite complete: 5 paired runs, mean delta +48.2 pts.** With-skill scores cluster at 89–92 across all domains; without-skill varies 29–59. Caveats: same-agent, self-evaluation — directional evidence, not proof.
 
 ## Reporting Format
 

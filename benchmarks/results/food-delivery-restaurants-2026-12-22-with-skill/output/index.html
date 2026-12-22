@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Forkful — Restaurants near you</title>
+<style>
+  :root {
+    --canvas: #FFF8F0;
+    --surface: #FFFFFF;
+    --ink: #2B2118;
+    --ink-soft: #7A6E5E;
+    --ink-faint: #B0A696;
+    --accent: #E8490F;
+    --accent-dark: #C93D0B;
+    --accent-soft: #FDEEE6;
+    --rating: #1E9E50;
+    --border: #F0E4D5;
+    --tabbar-h: 60px;
+    --radius: 14px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --space-1: 8px; --space-2: 16px; --space-3: 24px; --space-4: 32px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: var(--font);
+    background: var(--canvas);
+    color: var(--ink);
+    line-height: 1.45;
+    padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  }
+  button { font-family: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  .app { max-width: 480px; margin: 0 auto; min-height: 100vh; }
+
+  /* ===== App bar ===== */
+  .app-bar {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--canvas);
+    padding: var(--space-2);
+    border-bottom: 1px solid var(--border);
+  }
+  .location-row {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 4px 10px;
+  }
+  .location-label { font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+  .location-value {
+    font-size: 15px; font-weight: 700;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .location-value svg { width: 15px; height: 15px; color: var(--accent); }
+  .search-wrap { position: relative; }
+  .search-wrap svg {
+    position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+    width: 17px; height: 17px; color: var(--ink-faint); pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    padding: 11px 14px 11px 40px;
+    font-size: 15px; font-family: var(--font);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--ink);
+  }
+  .search-input::placeholder { color: var(--ink-faint); }
+  .search-input:focus { border-color: var(--accent); }
+
+  /* ===== Filter chips ===== */
+  .filters {
+    display: flex; gap: var(--space-1);
+    overflow-x: auto;
+    padding: var(--space-2) 0;
+    scrollbar-width: none;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    min-height: 36px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-size: 13.5px; font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .chip:hover { border-color: var(--ink-faint); }
+  .chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ===== Results meta ===== */
+  .results-meta {
+    padding: 2px var(--space-1) var(--space-2);
+    font-size: 12.5px; color: var(--ink-soft); font-weight: 500;
+  }
+
+  /* ===== Restaurant cards ===== */
+  .card-list { padding: 0 var(--space-2); display: flex; flex-direction: column; gap: var(--space-2); }
+  .resto-card {
+    display: flex; gap: var(--space-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-2);
+    width: 100%;
+    text-align: left;
+    transition: transform 0.1s, box-shadow 0.15s;
+    position: relative;
+  }
+  .resto-card:hover { box-shadow: 0 2px 10px rgba(43,33,24,0.08); }
+  .resto-card:active { transform: scale(0.99); }
+  .resto-thumb {
+    width: 96px; height: 96px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .resto-thumb svg { width: 80%; height: 80%; }
+  .promo-badge {
+    position: absolute; bottom: 4px; left: 4px;
+    background: var(--accent); color: #fff;
+    font-size: 10px; font-weight: 800;
+    padding: 3px 7px; border-radius: 5px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .resto-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .resto-name {
+    font-size: 15.5px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .resto-meta {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--ink-soft); font-weight: 500;
+    margin-top: 2px;
+  }
+  .rating-star { color: var(--rating); font-weight: 700; }
+  .meta-dot { color: var(--ink-faint); }
+  .resto-cuisine {
+    font-size: 12.5px; color: var(--ink-soft);
+    margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .resto-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: auto; padding-top: 6px;
+  }
+  .price-tier { font-size: 12px; color: var(--ink-faint); letter-spacing: 1px; font-weight: 700; }
+  .delivery-fee { font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+
+  /* ===== Skeleton ===== */
+  .sk-card {
+    display: flex; gap: var(--space-2);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: var(--space-2);
+  }
+  .sk-thumb { width: 96px; height: 96px; border-radius: 10px; flex-shrink: 0; }
+  .sk-lines { flex: 1; padding: 8px 0; }
+  .sk-line { height: 12px; border-radius: 6px; margin-bottom: 10px; }
+  .skeleton {
+    background: linear-gradient(90deg, #F0E6D8 25%, #F8F1E6 50%, #F0E6D8 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+  }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  /* ===== Empty state ===== */
+  .empty-state {
+    text-align: center;
+    padding: var(--space-6) var(--space-3);
+    display: none;
+  }
+  .empty-state.show { display: block; }
+  .empty-icon {
+    width: 72px; height: 72px; margin: 0 auto var(--space-3);
+    background: var(--accent-soft); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .empty-icon svg { width: 34px; height: 34px; color: var(--accent); }
+  .empty-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .empty-sub { font-size: 14px; color: var(--ink-soft); margin-bottom: var(--space-4); }
+  .empty-clear {
+    padding: 12px 24px;
+    background: var(--accent); color: #fff;
+    border: none; border-radius: 999px;
+    font-size: 14px; font-weight: 700;
+  }
+  .empty-clear:hover { background: var(--accent-dark); }
+
+  /* ===== Bottom tabs ===== */
+  .tab-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding-bottom: env(safe-area-inset-bottom);
+    z-index: 50;
+  }
+  .tab {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 8px 0 6px;
+    background: none; border: none;
+    color: var(--ink-faint);
+    font-size: 11px; font-weight: 600;
+  }
+  .tab svg { width: 22px; height: 22px; }
+  .tab.active { color: var(--accent); }
+  .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton { animation: none; }
+    .resto-card { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- App bar -->
+  <header class="app-bar">
+    <div class="location-row">
+      <span class="location-label">Deliver to</span>
+      <span class="location-value">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+        Downtown
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </span>
+    </div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" class="search-input" id="searchInput" placeholder="Search restaurants or dishes" aria-label="Search restaurants">
+    </div>
+    <nav class="filters" id="filters" aria-label="Cuisine filters"></nav>
+  </header>
+
+  <p class="results-meta" id="resultsMeta" aria-live="polite"></p>
+
+  <main>
+    <!-- Skeleton loading state -->
+    <div class="card-list" id="skeletonList" aria-hidden="true"></div>
+    <!-- Real list -->
+    <div class="card-list" id="restoList" style="display:none"></div>
+    <!-- Empty state -->
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      </div>
+      <h2 class="empty-title">No restaurants found</h2>
+      <p class="empty-sub">Try a different search or cuisine.</p>
+      <button class="empty-clear" id="clearFilters">Clear all filters</button>
+    </div>
+  </main>
+</div>
+
+<!-- Bottom tab bar -->
+<nav class="tab-bar" aria-label="Main navigation">
+  <button class="tab active" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Home
+  </button>
+  <button class="tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+    Orders
+  </button>
+  <button class="tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    Saved
+  </button>
+  <button class="tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    Account
+  </button>
+</nav>
+
+<script>
+  // ===== Mock data =====
+  const CUISINES = ['All', 'Pizza', 'Sushi', 'Burgers', 'Tacos', 'Thai', 'Indian', 'Salad', 'Bakery', 'Ramen', 'Mediterranean'];
+
+  const RESTAURANTS = [
+    { id: 1, name: 'Slice Society', cuisine: 'Pizza', rating: 4.8, time: '20–30 min', dist: '0.8 mi', price: 2, promo: '20% off', color: '#E8A33D', emoji: '🍕' },
+    { id: 2, name: 'Nori House', cuisine: 'Sushi', rating: 4.9, time: '25–35 min', dist: '1.2 mi', price: 3, promo: null, color: '#E8735A', emoji: '🍣' },
+    { id: 3, name: 'Smash Bros', cuisine: 'Burgers', rating: 4.6, time: '15–25 min', dist: '0.5 mi', price: 2, promo: 'Free delivery', color: '#8B5E3C', emoji: '🍔' },
+    { id: 4, name: 'La Taqueria', cuisine: 'Tacos', rating: 4.7, time: '20–30 min', dist: '1.0 mi', price: 1, promo: null, color: '#C0392B', emoji: '🌮' },
+    { id: 5, name: 'Thai Orchid', cuisine: 'Thai', rating: 4.5, time: '30–40 min', dist: '1.8 mi', price: 2, promo: '$5 off $25', color: '#27AE60', emoji: '🍜' },
+    { id: 6, name: 'Spice Route', cuisine: 'Indian', rating: 4.8, time: '25–35 min', dist: '2.1 mi', price: 2, promo: null, color: '#E67E22', emoji: '🍛' },
+    { id: 7, name: 'Green Bowl Co', cuisine: 'Salad', rating: 4.4, time: '15–20 min', dist: '0.6 mi', price: 2, promo: null, color: '#16A085', emoji: '🥗' },
+    { id: 8, name: 'Butter & Crumb', cuisine: 'Bakery', rating: 4.9, time: '10–20 min', dist: '0.4 mi', price: 1, promo: 'Buy 1 get 1', color: '#D4A574', emoji: '🥐' },
+    { id: 9, name: 'Ramen Dojo', cuisine: 'Ramen', rating: 4.7, time: '25–35 min', dist: '1.4 mi', price: 2, promo: null, color: '#2980B9', emoji: '🍜' },
+    { id: 10, name: 'Olive & Fig', cuisine: 'Mediterranean', rating: 4.6, time: '20–30 min', dist: '1.1 mi', price: 3, promo: null, color: '#7D5BA6', emoji: '🫒' },
+  ];
+
+  // ===== State =====
+  let activeCuisine = 'All';
+  let searchQuery = '';
+
+  // ===== Init =====
+  const filtersEl = document.getElementById('filters');
+  const restoList = document.getElementById('restoList');
+  const skeletonList = document.getElementById('skeletonList');
+  const emptyState = document.getElementById('emptyState');
+  const resultsMeta = document.getElementById('resultsMeta');
+  const searchInput = document.getElementById('searchInput');
+
+  // Build chips
+  CUISINES.forEach(c => {
+    const chip = document.createElement('button');
+    chip.className = 'chip' + (c === 'All' ? ' active' : '');
+    chip.textContent = c;
+    chip.setAttribute('aria-pressed', c === 'All' ? 'true' : 'false');
+    chip.addEventListener('click', () => {
+      activeCuisine = c;
+      document.querySelectorAll('.chip').forEach(ch => {
+        const isActive = ch.textContent === c;
+        ch.classList.toggle('active', isActive);
+        ch.setAttribute('aria-pressed', isActive);
+      });
+      render();
+    });
+    filtersEl.appendChild(chip);
+  });
+
+  // Search
+  searchInput.addEventListener('input', e => {
+    searchQuery = e.target.value.trim().toLowerCase();
+    render();
+  });
+
+  // Clear filters
+  document.getElementById('clearFilters').addEventListener('click', () => {
+    searchQuery = '';
+    activeCuisine = 'All';
+    searchInput.value = '';
+    document.querySelectorAll('.chip').forEach(ch => {
+      const isActive = ch.textContent === 'All';
+      ch.classList.toggle('active', isActive);
+      ch.setAttribute('aria-pressed', isActive);
+    });
+    render();
+  });
+
+  // Tab bar visual only
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => {
+        t.classList.remove('active'); t.removeAttribute('aria-current');
+      });
+      tab.classList.add('active'); tab.setAttribute('aria-current','page');
+    });
+  });
+
+  // ===== Food SVG illustrations per cuisine =====
+  const FOOD_ART = {
+    'Pizza': '<svg viewBox="0 0 96 96"><circle cx="48" cy="52" r="38" fill="#F5C86B"/><path d="M48 20 L70 75 Q48 85 26 75 Z" fill="#E8A33D"/><circle cx="42" cy="48" r="6" fill="#C0392B"/><circle cx="55" cy="55" r="6" fill="#C0392B"/><circle cx="48" cy="38" r="5" fill="#27AE60"/></svg>',
+    'Sushi': '<svg viewBox="0 0 96 96"><ellipse cx="48" cy="55" rx="34" ry="22" fill="#FFF" stroke="#E0D5C5"/><ellipse cx="48" cy="50" rx="30" ry="16" fill="#F5A65B"/><rect x="30" y="30" width="36" height="14" rx="7" fill="#2E4057"/><circle cx="40" cy="48" r="4" fill="#C0392B"/></svg>',
+    'Burgers': '<svg viewBox="0 0 96 96"><ellipse cx="48" cy="38" rx="30" ry="14" fill="#E8B04B"/><rect x="22" y="44" width="52" height="8" rx="3" fill="#7CB342"/><rect x="22" y="50" width="52" height="10" rx="4" fill="#8B4513"/><ellipse cx="48" cy="66" rx="32" ry="10" fill="#F5C86B"/></svg>',
+    'Tacos': '<svg viewBox="0 0 96 96"><path d="M20 70 Q48 25 76 70 Z" fill="#F0C75E"/><path d="M28 62 Q48 40 68 62" fill="none" stroke="#C0392B" stroke-width="4"/><circle cx="40" cy="55" r="5" fill="#27AE60"/><circle cx="52" cy="52" r="5" fill="#E67E22"/><circle cx="60" cy="56" r="4" fill="#8B4513"/></svg>',
+    'Thai': '<svg viewBox="0 0 96 96"><path d="M30 30 Q48 20 66 30 L62 75 Q48 82 34 75 Z" fill="#E8E0D0"/><path d="M38 40 Q48 35 58 40 L56 65 Q48 70 40 65 Z" fill="#E8912D"/><circle cx="44" cy="50" r="4" fill="#C0392B"/><circle cx="54" cy="55" r="4" fill="#27AE60"/></svg>',
+    'Indian': '<svg viewBox="0 0 96 96"><ellipse cx="48" cy="55" rx="34" ry="24" fill="#FFF8F0" stroke="#E0D5C5"/><ellipse cx="48" cy="50" rx="28" ry="18" fill="#E67E22"/><circle cx="40" cy="48" r="5" fill="#C0392B"/><circle cx="52" cy="55" r="5" fill="#27AE60"/><path d="M48 25 L52 35 L62 35 L54 41 L57 51 L48 45 L39 51 L42 41 L34 35 L44 35 Z" fill="#F39C12"/></svg>',
+    'Salad': '<svg viewBox="0 0 96 96"><path d="M20 55 Q48 30 76 55 L70 75 Q48 85 26 75 Z" fill="#27AE60"/><circle cx="38" cy="52" r="8" fill="#E74C3C"/><circle cx="55" cy="50" r="8" fill="#F39C12"/><circle cx="48" cy="62" r="7" fill="#E8E0D0"/></svg>',
+    'Bakery': '<svg viewBox="0 0 96 96"><ellipse cx="48" cy="55" rx="32" ry="22" fill="#E8C89A"/><path d="M30 48 Q48 30 66 48" fill="none" stroke="#C0392B" stroke-width="5"/><path d="M36 45 Q48 35 60 45" fill="none" stroke="#F5C86B" stroke-width="3"/></svg>',
+    'Ramen': '<svg viewBox="0 0 96 96"><ellipse cx="48" cy="58" rx="34" ry="20" fill="#FFF" stroke="#E0D5C5"/><ellipse cx="48" cy="54" rx="30" ry="15" fill="#E8912D"/><path d="M55 30 L70 55 M60 28 L75 53" stroke="#8B4513" stroke-width="4" stroke-linecap="round"/><circle cx="42" cy="52" r="5" fill="#FFF"/><circle cx="55" cy="58" r="5" fill="#FFF"/></svg>',
+    'Mediterranean': '<svg viewBox="0 0 96 96"><ellipse cx="48" cy="55" rx="34" ry="22" fill="#FFF" stroke="#E0D5C5"/><ellipse cx="48" cy="50" rx="30" ry="16" fill="#F0E6D0"/><circle cx="42" cy="48" r="6" fill="#2E4057"/><circle cx="55" cy="55" r="6" fill="#8B4513"/><circle cx="48" cy="42" r="5" fill="#27AE60"/></svg>',
+  };
+
+  function priceTier(n) { return '$'.repeat(n); }
+
+  function cardHTML(r) {
+    const stars = '★'.repeat(Math.floor(r.rating)) + (r.rating % 1 >= 0.5 ? '½' : '');
+    return `
+      <button class="resto-card" data-id="${r.id}">
+        <div class="resto-thumb" style="background:${r.color}22">
+          ${FOOD_ART[r.cuisine] || FOOD_ART['Pizza']}
+          ${r.promo ? `<span class="promo-badge">${r.promo}</span>` : ''}
+        </div>
+        <div class="resto-body">
+          <div class="resto-name">${r.name}</div>
+          <div class="resto-meta">
+            <span class="rating-star">★ ${r.rating.toFixed(1)}</span>
+            <span class="meta-dot">·</span>
+            <span>${r.time}</span>
+            <span class="meta-dot">·</span>
+            <span>${r.dist}</span>
+          </div>
+          <div class="resto-cuisine">${r.cuisine}</div>
+          <div class="resto-foot">
+            <span class="price-tier" aria-label="Price tier ${r.price} of 3">${priceTier(r.price)}</span>
+            <span class="delivery-fee">${r.time.split('–')[0]} min</span>
+          </div>
+        </div>
+      </button>`;
+  }
+
+  function filtered() {
+    return RESTAURANTS.filter(r => {
+      const cuisineMatch = activeCuisine === 'All' || r.cuisine === activeCuisine;
+      const q = searchQuery;
+      const searchMatch = !q || r.name.toLowerCase().includes(q) || r.cuisine.toLowerCase().includes(q);
+      return cuisineMatch && searchMatch;
+    });
+  }
+
+  function render() {
+    const list = filtered();
+    emptyState.classList.toggle('show', list.length === 0);
+    restoList.style.display = list.length ? 'flex' : 'none';
+    resultsMeta.textContent = list.length
+      ? `${list.length} restaurant${list.length !== 1 ? 's' : ''} near Downtown${activeCuisine !== 'All' ? ` · ${activeCuisine}` : ''}`
+      : '';
+    restoList.innerHTML = list.map(cardHTML).join('');
+    restoList.querySelectorAll('.resto-card').forEach(c => {
+      c.addEventListener('click', () => {
+        // Visual press feedback only (mock)
+        c.style.transform = 'scale(0.98)';
+        setTimeout(() => c.style.transform = '', 150);
+      });
+    });
+  }
+
+  // ===== Skeleton then load =====
+  function buildSkeletons() {
+    skeletonList.innerHTML = Array(4).fill(`
+      <div class="sk-card">
+        <div class="sk-thumb skeleton"></div>
+        <div class="sk-lines">
+          <div class="sk-line skeleton" style="width:60%"></div>
+          <div class="sk-line skeleton" style="width:80%"></div>
+          <div class="sk-line skeleton" style="width:40%"></div>
+        </div>
+      </div>`).join('');
+  }
+
+  buildSkeletons();
+  setTimeout(() => {
+    skeletonList.style.display = 'none';
+    restoList.style.display = 'flex';
+    render();
+  }, 700);
+</script>
+</body>
+</html>

@@ -99,6 +99,11 @@ def main() -> int:
     parser.add_argument("--ext", nargs="+", default=None,
                         help="File extensions to scan")
     args = parser.parse_args()
+    # Ensure output survives non-UTF-8 consoles (e.g. Windows cp1252 with emoji in source)
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 
     target = Path(args.path)
     exts = {f".{e.lstrip('.')}" for e in args.ext} if args.ext else DEFAULT_EXTS
