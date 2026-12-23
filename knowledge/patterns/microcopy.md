@@ -30,6 +30,7 @@ Always — every interactive label is microcopy. This file governs the short fun
 
 - Contractions ("don't", "it's") make UI feel human — unless the brand is formal/enterprise, where full forms fit better.
 - Match the product's personality (see `design-personality.md`) — playful products can be playful in errors; banks cannot.
+- **Voice vs. tone**: voice is the product's constant personality (how it always sounds); tone shifts with the situation (an error message is more restrained than a success message). Define voice once; modulate tone per context.
 - **Aim for ~6th-grade reading level** — clear, simple, direct. Reduce jargon unless the audience is expert; err on the simpler side for clarity. This isn't dumbing down; it's removing friction.
 - **Calibrate technicality to the audience**: a devtools product can say "rate-limited"; a consumer app cannot.
 
