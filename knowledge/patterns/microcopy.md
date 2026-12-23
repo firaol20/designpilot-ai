@@ -30,17 +30,20 @@ Always — every interactive label is microcopy. This file governs the short fun
 
 - Contractions ("don't", "it's") make UI feel human — unless the brand is formal/enterprise, where full forms fit better.
 - Match the product's personality (see `design-personality.md`) — playful products can be playful in errors; banks cannot.
+- **Aim for ~6th-grade reading level** — clear, simple, direct. Reduce jargon unless the audience is expert; err on the simpler side for clarity. This isn't dumbing down; it's removing friction.
+- **Calibrate technicality to the audience**: a devtools product can say "rate-limited"; a consumer app cannot.
 
 ## Never
 
 - **Lorem ipsum in deliverables** — it makes layouts look broken and hides real text-length problems. Use realistic placeholder copy (write plausible content, even if throwaway).
 - Placeholder text that disappears and takes the label with it — labels must persist (see `components/input.md`).
-- Jargon, Latin, or cute wordplay on critical paths (checkout, delete, payment).
+- Jargon, Latin, or cute wordplay on critical paths (checkout, delete, payment) — unless the audience is expert.
 
 ## Checklist
 
 - [ ] Every button label predicts its outcome.
 - [ ] No ambiguous "Yes/No/Cancel/OK" in confirmations.
 - [ ] Errors include a recovery path.
+- [ ] Reading level is simple (~6th grade); jargon only where the audience expects it.
 - [ ] Tone matches product personality.
 - [ ] No lorem ipsum or placeholder gibberish in reviewed output.
