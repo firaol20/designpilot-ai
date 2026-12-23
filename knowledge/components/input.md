@@ -49,13 +49,32 @@ For any user-provided data: text, numbers, selections, dates.
 | URL | `type="url"` | URL keyboard |
 | Search | `type="search"` | search keyboard |
 
-## Compound Fields
+## Compound Fields — Choosing the Right Control
 
-- **Select**: for >4 fixed options; searchable select (combobox) for long lists.
-- **Textarea**: auto-grow or fixed rows; character count for limited fields.
-- **Checkbox group**: multiple selections from a visible list.
-- **Radio group**: single selection from ≤5 visible options.
-- **Date picker**: native input where acceptable; custom picker needs full keyboard support.
+Pick the control by option count and selection mode, not habit:
+
+| Situation | Control |
+|---|---|
+| 2–4 mutually exclusive options | **Radio buttons** (all visible, one tap) |
+| >4–5 options, fixed list | **Select/dropdown** — add search inside for very long lists (countries, users) |
+| Multiple selections from visible list | **Checkboxes** |
+| Instant on/off that applies immediately (settings) | **Switch** — no submit needed |
+| Numeric range where precision isn't critical | **Slider** — pair with text fields for exact entry |
+| Free-form text | **Text input** |
+
+Rules of thumb:
+- Dropdowns for short lists hide options behind a click — radio buttons are faster for ≤4 choices.
+- Always give dropdowns a visible scrollbar/affordance so users know it scrolls.
+- Switches are for settings that take effect immediately; checkboxes belong in forms that submit.
+- Constrain field width to the data: card number, ZIP, expiry get short fields; don't make every input full-width.
+
+## Form-Level Rules
+
+- **Shorter is better** — every unnecessary field costs completions. If a field isn't required for the task, cut it.
+- **Remind users why the form matters** — a headline above the form ("Get weekly recipes") restores motivation at the point of friction.
+- **Design every state for every control** — default, hover, focus, filled, error, disabled, success. Unstyled states are unfinished UI.
+- **Placeholder becomes label pattern** (floating labels) works, but requires enough height and must keep a persistent label visible after input — see Anatomy.
+- **Never lose entered data** — errors and validation must preserve all user input.
 
 ## Accessibility
 

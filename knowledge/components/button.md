@@ -25,11 +25,23 @@ For any discrete action: submit, save, delete, navigate, toggle.
 
 | Variant | Use for | Rule |
 |---|---|---|
-| **Primary** | The single most important action on a view | Max ONE per view/section |
-| **Secondary** | Supporting actions | Multiple allowed |
-| **Tertiary/Ghost** | Low-emphasis actions, toolbar items | De-emphasized styling |
+| **CTA** | The conversion action — calls the user to *do* something (sign up, buy, subscribe) | Largest, most prominent; usually filled primary |
+| **Primary** | The main action that helps the user proceed (Continue, Save, Next step) | Max ONE per view/section |
+| **Secondary** | Supporting/alternative actions (Back, Cancel, Edit) | Quieter style — outline/ghost |
+| **Tertiary/Ghost** | Low-emphasis, situational actions (share, bookmark) | Smallest, subtlest |
 | **Destructive** | Irreversible/dangerous actions | Distinct color + confirmation |
 | **Link-style** | Inline actions within text | Looks like a link |
+| **VIB** (Very Important Button) | The single highest-stakes action in a flow — checkout, payment, publish | Its label MUST name the consequence: "Complete purchase", not "Continue" |
+
+**CTA vs Primary**: a CTA asks the user to take a *new* action (commit, convert); a Primary button advances them through a process they already started. In a checkout flow, "Complete purchase" is the VIB — every other step's button is just Primary.
+
+## Sizing & Layout
+
+- **Height**: 40–60pt range for touch-friendly buttons; never below 40pt on mobile.
+- **Width**: hug the label + ~32pt horizontal padding on web; full-width (minus margins) on mobile forms and CTAs.
+- **Button pairs** (Back/Next, Cancel/Confirm): the more important action goes on the **right** (thumb-reach for the ~90% right-handed majority); less important on the left.
+- **Icon pairing**: icon + label scans faster; icon-only is acceptable only for universally understood actions (search, close, settings) — and still needs `aria-label` + tooltip.
+- **Alignment beats padding**: when a button sits in a form, align it to the form's grid even if that means wider padding — a misaligned button looks broken.
 
 ## States
 

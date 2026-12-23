@@ -43,6 +43,30 @@ A contained surface grouping related content and actions — the fundamental bui
 - **Disabled**: reduced opacity, no interaction.
 - **Loading**: skeleton card matching layout.
 
+## Content Selection — Cards Are Decision Surfaces
+
+A card is a **compressed version of its detail page** — it exists to help users decide what to open, not to contain everything.
+
+Process:
+1. List ALL information the detail view has (name, price, specs, reviews, delivery time…).
+2. Keep only what aids the *selection decision* — usually image, title, 1–3 key attributes, price/status.
+3. Cut the rest — long descriptions, secondary specs, step-by-step content belong on the detail page.
+
+If everything on the card matters equally, the hierarchy is broken — the card should have a clear visual priority (image/title dominant, metadata secondary).
+
+## Edge-Case Testing
+
+Design for data you don't control:
+
+- **Long names/titles** — define truncation (`line-clamp`) or wrapping rules; "Some very long na…" is acceptable, layout breakage is not.
+- **Missing images** — specify a placeholder (icon, colored block, initials) — never a collapsed hole.
+- **Missing optional fields** — decide whether the row collapses, shows "—", or hides.
+- **Extreme content** — 1-char names, 500-char descriptions, empty states inside cards.
+
+## Clickability
+
+Cards that navigate must *look* clickable: subtle elevation or border contrast against the page background, plus hover/focus feedback (lift, border emphasis). A card that looks identical to static content won't be clicked — and users won't know it leads anywhere.
+
 ## Behavior Rules
 
 - **Whole-card click vs inner actions**: if the card navigates, inner buttons need `stopPropagation`-equivalent behavior and clear visual separation.
