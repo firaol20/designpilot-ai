@@ -2,6 +2,8 @@
 
 Tokens, theming, component architecture, and consistency at scale. Load this file when working with or creating design tokens, themes, or shared components.
 
+Deeper material lives in `knowledge/design-systems/`: visual-language audits, component taxonomy and documentation, rollout/adoption strategy, and system health (docs discipline, versioning, performance, governance).
+
 ## 1. Design Tokens
 
 Tokens are the atomic design decisions, named and stored as data.
