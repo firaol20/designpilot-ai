@@ -11,6 +11,7 @@ Curated design knowledge that grows beyond the skill's core references. While `s
 | `typography/` | Typeface pairings, scale systems, editorial techniques, multi-language typography |
 | `color-systems/` | Palette constructions for specific domains: fintech, healthcare, developer tools, ecommerce |
 | `layouts/` | Page and screen layout solutions: dashboards, settings, detail views, forms, empty states |
+| `ux/` | UX fundamentals: usability criteria, UX quality factors, research methods, interaction design, mobile web, data visualization |
 
 ## Conventions
 

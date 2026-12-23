@@ -114,6 +114,8 @@ Identify:
 
 Use existing documentation and implementation as evidence.
 
+If the project includes user research material (interview notes, personas, analytics, usability findings), evaluate it against the methods in `knowledge/ux/user-research.md` — prefer observed behavior over self-reported intent, and flag conclusions that rest on stated preference alone.
+
 If essential product information cannot be determined, identify the missing information rather than inventing it.
 
 ## 5. Platform and Responsiveness Analysis

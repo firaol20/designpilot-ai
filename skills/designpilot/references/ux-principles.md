@@ -2,6 +2,17 @@
 
 How to design for real users: flows, information architecture, navigation, forms, and feedback. Load this file when designing interactions, flows, or evaluating usability.
 
+Deeper material lives in `knowledge/ux/`: usability criteria, the 7-factor UX quality model, research methods, interaction-design dimensions, mobile web guidelines, and data visualization.
+
+## 0. UX Quality Factors
+
+A design is good UX only when it satisfies the whole system, not just usability:
+
+- **7 factors** (Morville's honeycomb): useful, usable, findable, credible, desirable, accessible, valuable. A polished but unfindable or incredible product still fails.
+- **5 usability characteristics**: effectiveness (goals achieved accurately), efficiency (fast), engagement (pleasant), error tolerance (recovery designed in), ease of learning (matches mental models).
+- **Utility + usability = usefulness** — the most usable feature nobody needs is still useless.
+- Test: does it give value? Is it simple to use? Do users enjoy it?
+
 ## 1. User Flows
 
 - Map the path from user entry to goal completion before designing screens.
@@ -57,9 +68,12 @@ Every async or stateful element needs deliberate feedback:
 - Undo beats confirm dialogs for reversible actions.
 - Defaults should serve the majority case.
 - Don't make users remember information across screens — carry context forward.
+- Match users' mental models — follow existing real-world conventions (swipe, checkbox, dropdown) before inventing interactions.
 - Response time expectations: instant (<100ms), noticeable delay needs feedback (~1s), >10s needs progress indication.
 
 ## 7. Mobile Usability
+
+See `knowledge/ux/mobile-web.md` for full mobile-context guidelines (microtasking/local/boredom modes, unstable connections, cross-device continuity). Core rules:
 
 - Thumb zones: primary actions within comfortable reach; destructive actions away from primary tap zones.
 - Touch targets: minimum ~44×44pt (iOS) / 48×48dp (Android) — see `accessibility.md`.
